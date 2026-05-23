@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0e0e0e">
+<title>A Palavra</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { min-height: 100vh; background: #0e0e0e; font-family: Georgia, serif; color: #e8dfc8; max-width: 480px; margin: 0 auto; }
+#header { padding: 32px 20px 16px; border-bottom: 1px solid #2a2a2a; }
+#header-top { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+#header-label { font-size: 11px; letter-spacing: 0.18em; color: #7a6a4a; text-transform: uppercase; margin-bottom: 4px; }
+#header-title { font-size: 26px; font-weight: bold; color: #e8dfc8; }
+#header-pct { font-size: 32px; font-weight: bold; color: #c9a030; text-align: right; }
+#header-sub { font-size: 11px; color: #5a5040; text-align: right; }
+#global-bar-bg { height: 4px; background: #1e1e1e; border-radius: 4px; overflow: hidden; }
+#global-bar { height: 100%; background: linear-gradient(90deg, #7a5a20, #c9a030); border-radius: 4px; width: 0%; transition: width 0.4s; }
+#tabs { display: flex; border-bottom: 1px solid #1e1e1e; background: #0e0e0e; position: sticky; top: 0; z-index: 10; }
+.tab-btn { flex: 1; padding: 14px 8px; background: none; border: none; border-bottom: 2px solid transparent; color: #4a4030; font-size: 13px; font-family: Georgia, serif; cursor: pointer; }
+.tab-btn.active { color: #c9a030; border-bottom-color: #c9a030; font-weight: bold; }
+#testament-summary { display: flex; justify-content: space-between; padding: 10px 20px; background: #141414; font-size: 12px; }
+#testament-sub { color: #5a5040; }
+#testament-pct { color: #c9a030; font-weight: bold; }
+.book-item { border-bottom: 1px solid #181818; }
+.book-row { width: 100%; display: flex; align-items: center; padding: 14px 20px; background: transparent; border: none; cursor: pointer; gap: 12px; text-align: left; }
+.book-row.open { background: #161410; }
+.book-badge { width: 36px; height: 36px; border-radius: 8px; background: #161616; border: 1px solid #2a2a2a; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #5a5040; font-weight: bold; flex-shrink: 0; font-family: Georgia, serif; }
+.book-badge.done { background: #1e1600; border-color: #c9a030; color: #c9a030; }
+.book-info { flex: 1; min-width: 0; }
+.book-name { font-size: 14px; color: #c8b888; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.book-name.done { color: #c9a030; }
+.book-bar-bg { height: 3px; background: #1e1e1e; border-radius: 3px; overflow: hidden; }
+.book-bar { height: 100%; background: linear-gradient(90deg, #3a3020, #7a6a40); border-radius: 3px; transition: width 0.3s; }
+.book-bar.done { background: linear-gradient(90deg, #7a5a20, #c9a030); }
+.book-count { text-align: right; flex-shrink: 0; }
+.book-count-num { font-size: 12px; color: #4a4030; }
+.book-count-num.done { color: #c9a030; font-weight: bold; }
+.book-hint { font-size: 9px; color: #3a3020; margin-top: 2px; letter-spacing: 0.06em; }
+.book-hint.open { color: #c9a030; }
+.chapter-panel { padding: 8px 20px 16px; background: #0c0c0c; display: none; }
+.chapter-panel.open { display: block; }
+.chapters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; }
+.ch-btn { height: 40px; border-radius: 8px; border: 1px solid #2a2520; background: #141414; color: #4a4030; font-size: 13px; font-family: Georgia, serif; cursor: pointer; width: 100%; }
+.ch-btn.read { border-color: #c9a030; background: linear-gradient(135deg, #1e1400, #2e2000); color: #c9a030; font-weight: bold; }
+.quick-actions { display: flex; gap: 8px; margin-top: 12px; }
+.quick-btn { flex: 1; padding: 8px; background: transparent; border: 1px solid #2a2520; border-radius: 8px; color: #7a6a4a; font-size: 11px; cursor: pointer; font-family: Georgia, serif; }
+.quick-btn.clear { color: #5a4a3a; }
+#bottom-pad { height: 40px; }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div id="header-top">
+    <div>
+      <div id="header-label">Jornada de Leitura</div>
+      <div id="header-title">A Palavra</div>
+    </div>
+    <div>
+      <div id="header-pct">0%</div>
+      <div id="header-sub">0/1189 cap.</div>
+    </div>
+  </div>
+  <div id="global-bar-bg"><div id="global-bar"></div></div>
+</div>
+
+<div id="tabs">
+  <button class="tab-btn" id="tab-vt">Velho Testamento</button>
+  <button class="tab-btn" id="tab-nt">Novo Testamento</button>
+</div>
+
+<div id="testament-summary">
+  <span id="testament-sub">0 de 0 capítulos</span>
+  <span id="testament-pct">0%</span>
+</div>
+
+<div id="book-list"></div>
+<div id="bottom-pad"></div>
+
+<script>
+var VT = [
+  ["Genesis","G\u00eanesis",50,"Gn"],["Exodo","\u00caxodo",40,"\u00cax"],["Levitico","Lev\u00edtico",27,"Lv"],
+  ["Numeros","N\u00fameros",36,"Nm"],["Deuteronomio","Deuteron\u00f4mio",34,"Dt"],["Josue","Josu\u00e9",24,"Js"],
+  ["Juizes","Ju\u00edzes",21,"Jz"],["Rute","Rute",4,"Rt"],["1Samuel","1 Samuel",31,"1Sm"],
+  ["2Samuel","2 Samuel",24,"2Sm"],["1Reis","1 Reis",22,"1Rs"],["2Reis","2 Reis",25,"2Rs"],
+  ["1Cronicas","1 Cr\u00f4nicas",29,"1Cr"],["2Cronicas","2 Cr\u00f4nicas",36,"2Cr"],["Esdras","Esdras",10,"Ed"],
+  ["Neemias","Neemias",13,"Ne"],["Ester","Ester",10,"Et"],["Jo","J\u00f3",42,"J\u00f3"],
+  ["Salmos","Salmos",150,"Sl"],["Proverbios","Prov\u00e9rbios",31,"Pv"],["Eclesiastes","Eclesiastes",12,"Ec"],
+  ["Canticos","C\u00e2nticos",8,"Ct"],["Isaias","Isa\u00edas",66,"Is"],["Jeremias","Jeremias",52,"Jr"],
+  ["Lamentacoes","Lamenta\u00e7\u00f5es",5,"Lm"],["Ezequiel","Ezequiel",48,"Ez"],["Daniel","Daniel",12,"Dn"],
+  ["Oseias","Os\u00e9ias",14,"Os"],["Joel","Joel",3,"Jl"],["Amos","Am\u00f3s",9,"Am"],
+  ["Obadias","Obadias",1,"Ob"],["Jonas","Jonas",4,"Jn"],["Miqueias","Miqu\u00e9ias",7,"Mq"],
+  ["Naum","Naum",3,"Na"],["Habacuque","Habacuque",3,"Hc"],["Sofonias","Sofonias",3,"Sf"],
+  ["Ageu","Ageu",2,"Ag"],["Zacarias","Zacarias",14,"Zc"],["Malaquias","Malaquias",4,"Ml"]
+];
+
+var NT = [
+  ["Mateus","Mateus",28,"Mt"],["Marcos","Marcos",16,"Mc"],["Lucas","Lucas",24,"Lc"],
+  ["Joao","Jo\u00e3o",21,"Jo"],["Atos","Atos",28,"At"],["Romanos","Romanos",16,"Rm"],
+  ["1Corintios","1 Cor\u00edntios",16,"1Co"],["2Corintios","2 Cor\u00edntios",13,"2Co"],
+  ["Galatas","G\u00e1latas",6,"Gl"],["Efesios","Ef\u00e9sios",6,"Ef"],["Filipenses","Filipenses",4,"Fp"],
+  ["Colossenses","Colossenses",4,"Cl"],["1Tessalonicenses","1 Tessalonicenses",5,"1Ts"],
+  ["2Tessalonicenses","2 Tessalonicenses",3,"2Ts"],["1Timoteo","1 Tim\u00f3teo",6,"1Tm"],
+  ["2Timoteo","2 Tim\u00f3teo",4,"2Tm"],["Tito","Tito",3,"Tt"],["Filemon","Fil\u00eamon",1,"Fm"],
+  ["Hebreus","Hebreus",13,"Hb"],["Tiago","Tiago",5,"Tg"],["1Pedro","1 Pedro",5,"1Pe"],
+  ["2Pedro","2 Pedro",3,"2Pe"],["1Joao","1 Jo\u00e3o",5,"1Jo"],["2Joao","2 Jo\u00e3o",1,"2Jo"],
+  ["3Joao","3 Jo\u00e3o",1,"3Jo"],["Judas","Judas",1,"Jd"],["Apocalipse","Apocalipse",22,"Ap"]
+];
+
+var BIBLE = { vt: VT, nt: NT };
+var TOTAL = 1189;
+var SK = "btr_v2";
+var activeT = "nt";
+var openBook = null;
+
+function load() {
+  try { var r = localStorage.getItem(SK); return r ? JSON.parse(r) : {}; } catch(e) { return {}; }
+}
+function save() {
+  try { localStorage.setItem(SK, JSON.stringify(state)); } catch(e) {}
+}
+
+var state = load();
+
+function bkey(t, name) { return t + "_" + name; }
+
+function getCount(t, name) {
+  return (state[bkey(t, name)] || []).length;
+}
+
+function isChRead(t, name, ch) {
+  var arr = state[bkey(t, name)] || [];
+  for (var i = 0; i < arr.length; i++) if (arr[i] === ch) return true;
+  return false;
+}
+
+function toggleCh(t, name, ch) {
+  var k = bkey(t, name);
+  var arr = state[k] ? state[k].slice() : [];
+  var idx = arr.indexOf(ch);
+  if (idx >= 0) arr.splice(idx, 1);
+  else arr.push(ch);
+  state[k] = arr;
+  save();
+}
+
+function markAll(t, name, total) {
+  var arr = [];
+  for (var i = 1; i <= total; i++) arr.push(i);
+  state[bkey(t, name)] = arr;
+  save();
+}
+
+function clearBook(t, name) {
+  state[bkey(t, name)] = [];
+  save();
+}
+
+function totalRead() {
+  var n = 0;
+  for (var k in state) n += state[k].length;
+  return n;
+}
+
+function tRead(t) {
+  var books = BIBLE[t];
+  var n = 0;
+  for (var i = 0; i < books.length; i++) n += getCount(t, books[i][0]);
+  return n;
+}
+
+function tTotal(t) {
+  var books = BIBLE[t];
+  var n = 0;
+  for (var i = 0; i < books.length; i++) n += books[i][2];
+  return n;
+}
+
+function updateHeader() {
+  var tr = totalRead();
+  var pct = Math.round(tr / TOTAL * 100);
+  document.getElementById("header-pct").textContent = pct + "%";
+  document.getElementById("header-sub").textContent = tr + "/1189 cap.";
+  document.getElementById("global-bar").style.width = pct + "%";
+  var tr2 = tRead(activeT);
+  var tt = tTotal(activeT);
+  var pct2 = Math.round(tr2 / tt * 100);
+  document.getElementById("testament-sub").textContent = tr2 + " de " + tt + " cap\u00edtulos";
+  document.getElementById("testament-pct").textContent = pct2 + "%";
+}
+
+function render() {
+  var list = document.getElementById("book-list");
+  while (list.firstChild) list.removeChild(list.firstChild);
+  var books = BIBLE[activeT];
+
+  for (var i = 0; i < books.length; i++) {
+    (function(b) {
+      var bname = b[0], blabel = b[1], bch = b[2], babbr = b[3];
+      var rc = getCount(activeT, bname);
+      var isOpen = openBook === bname;
+      var done = rc === bch;
+      var pct = bch > 0 ? Math.round(rc / bch * 100) : 0;
+
+      var item = document.createElement("div");
+      item.className = "book-item";
+
+      // Row button
+      var row = document.createElement("button");
+      row.className = "book-row" + (isOpen ? " open" : "");
+
+      var badge = document.createElement("div");
+      badge.className = "book-badge" + (done ? " done" : "");
+      badge.textContent = babbr;
+
+      var info = document.createElement("div");
+      info.className = "book-info";
+
+      var nm = document.createElement("div");
+      nm.className = "book-name" + (done ? " done" : "");
+      nm.textContent = blabel;
+
+      var barbg = document.createElement("div");
+      barbg.className = "book-bar-bg";
+      var bar = document.createElement("div");
+      bar.className = "book-bar" + (done ? " done" : "");
+      bar.style.width = pct + "%";
+      barbg.appendChild(bar);
+
+      info.appendChild(nm);
+      info.appendChild(barbg);
+
+      var cnt = document.createElement("div");
+      cnt.className = "book-count";
+
+      var cnum = document.createElement("div");
+      cnum.className = "book-count-num" + (done ? " done" : "");
+      cnum.textContent = rc + "/" + bch;
+
+      var hint = document.createElement("div");
+      hint.className = "book-hint" + (isOpen ? " open" : "");
+      hint.textContent = isOpen ? "\u25b2 FECHAR" : "\u25bc VER";
+
+      cnt.appendChild(cnum);
+      cnt.appendChild(hint);
+
+      row.appendChild(badge);
+      row.appendChild(info);
+      row.appendChild(cnt);
+
+      row.addEventListener("click", function() {
+        openBook = (openBook === bname) ? null : bname;
+        render();
+        updateHeader();
+        if (openBook === bname) {
+          setTimeout(function() { item.scrollIntoView({behavior:"smooth",block:"start"}); }, 60);
+        }
+      });
+
+      // Chapter panel
+      var panel = document.createElement("div");
+      panel.className = "chapter-panel" + (isOpen ? " open" : "");
+
+      var grid = document.createElement("div");
+      grid.className = "chapters-grid";
+
+      for (var c = 1; c <= bch; c++) {
+        (function(ch) {
+          var btn = document.createElement("button");
+          var rd = isChRead(activeT, bname, ch);
+          btn.className = "ch-btn" + (rd ? " read" : "");
+          btn.textContent = rd ? "\u2713" : ch;
+          btn.addEventListener("click", function() {
+            toggleCh(activeT, bname, ch);
+            render();
+            updateHeader();
+          });
+          grid.appendChild(btn);
+        })(c);
+      }
+
+      var qa = document.createElement("div");
+      qa.className = "quick-actions";
+
+      var ma = document.createElement("button");
+      ma.className = "quick-btn";
+      ma.textContent = "Marcar todos";
+      ma.addEventListener("click", function() { markAll(activeT, bname, bch); render(); updateHeader(); });
+
+      var cl = document.createElement("button");
+      cl.className = "quick-btn clear";
+      cl.textContent = "Limpar";
+      cl.addEventListener("click", function() { clearBook(activeT, bname); render(); updateHeader(); });
+
+      qa.appendChild(ma);
+      qa.appendChild(cl);
+      panel.appendChild(grid);
+      panel.appendChild(qa);
+
+      item.appendChild(row);
+      item.appendChild(panel);
+      list.appendChild(item);
+    })(books[i]);
+  }
+}
+
+function switchT(t) {
+  activeT = t;
+  openBook = null;
+  document.getElementById("tab-vt").className = "tab-btn" + (t === "vt" ? " active" : "");
+  document.getElementById("tab-nt").className = "tab-btn" + (t === "nt" ? " active" : "");
+  render();
+  updateHeader();
+}
+
+document.getElementById("tab-vt").addEventListener("click", function() { switchT("vt"); });
+document.getElementById("tab-nt").addEventListener("click", function() { switchT("nt"); });
+
+switchT("nt");
+</script>
+</body>
+</html>
