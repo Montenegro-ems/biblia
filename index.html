@@ -7,1442 +7,1101 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f5f1eb">
 <title>Leitura</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-/* ===== RESET & BASE ===== */
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html, body { height: 100%; overflow: hidden; }
-body {
-  font-family: 'DM Sans', sans-serif;
-  background: #f5f1eb;
-  color: #1a1208;
-  max-width: 480px;
-  margin: 0 auto;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#f5f1eb}
+body{font-family:'DM Sans',sans-serif;color:#1a1208;max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column}
+#app{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:80px}
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#f5f1eb;border-top:1px solid #e0dbd2;display:flex;padding:10px 0 24px;z-index:100}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;color:#c0b8a8;letter-spacing:.06em;cursor:pointer;text-transform:uppercase;transition:color .2s;border:none;background:none;font-family:'DM Sans',sans-serif}
+.nav-item.active{color:#1a1208}
+.nav-icon{font-size:22px;line-height:1}
+.screen{display:none}
+.screen.active{display:block}
+.playfair{font-family:'Playfair Display',serif}
+.page-title{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:#1a1208;line-height:1.1}
+.section-label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#b0a080;padding:0 24px;margin-bottom:10px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
+.btn-primary{width:100%;background:#1a1208;color:#f5f1eb;border:none;border-radius:14px;padding:15px;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;letter-spacing:.04em}
+.btn-secondary{background:#ede9e1;color:#1a1208;border:none;border-radius:12px;padding:10px 16px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer}
+.btn-gold{background:#c9a030;color:#1a1208;border:none;border-radius:14px;padding:15px;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:700;cursor:pointer;width:100%}
+.input-field{width:100%;background:#ede9e1;border:2px solid transparent;border-radius:12px;padding:12px 14px;font-size:14px;font-family:'DM Sans',sans-serif;color:#1a1208;outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none}
+.input-field:focus{border-color:#c9a030}
+.input-field::placeholder{color:#b0a080}
+.pbar-bg{height:4px;background:#ede9e1;border-radius:4px;overflow:hidden}
+.pbar-fill{height:100%;background:linear-gradient(90deg,#c9a030,#e8c060);border-radius:4px;transition:width .4s}
 
-/* ===== LAYOUT ===== */
-#app { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-bottom: 80px; }
-#nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: #f5f1eb; border-top: 1px solid #e0dbd2; display: flex; padding: 10px 0 24px; z-index: 100; }
-.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 9px; color: #c0b8a8; letter-spacing: 0.06em; cursor: pointer; text-transform: uppercase; transition: color 0.2s; }
-.nav-item.active { color: #1a1208; }
-.nav-icon { font-size: 22px; line-height: 1; }
-.screen { display: none; }
-.screen.active { display: block; }
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,18,8,.6);z-index:200;align-items:flex-end;justify-content:center;max-width:480px;margin:0 auto;left:50%;transform:translateX(-50%)}
+.modal-overlay.open{display:flex}
+.modal-box{background:#f5f1eb;border-radius:28px 28px 0 0;padding:28px 24px 36px;width:100%;max-height:90vh;overflow-y:auto}
+.modal-handle{width:40px;height:4px;background:#d0c8b8;border-radius:4px;margin:0 auto 24px}
+.modal-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;margin-bottom:24px;color:#1a1208}
+.modal-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b0a080;margin-bottom:8px;display:block}
+.modal-row{margin-bottom:18px}
+.modal-actions{display:flex;gap:10px;margin-top:8px}
+.modal-actions .btn-secondary{flex:1}
+.modal-actions .btn-primary{flex:2}
 
-/* ===== TYPOGRAPHY ===== */
-.playfair { font-family: 'Playfair Display', serif; }
-.page-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 900; color: #1a1208; line-height: 1.1; }
-.section-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #b0a080; padding: 0 24px; margin-bottom: 10px; }
+/* FOTO UPLOAD BUTTON */
+.foto-upload-btn{width:100%;background:#ede9e1;border:2px dashed #c9a030;border-radius:12px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;color:#b0a080;font-size:13px;font-family:'DM Sans',sans-serif}
+.foto-upload-btn .icon{font-size:28px}
+.foto-thumb{width:100%;height:160px;object-fit:cover;border-radius:12px;display:block}
+.input-hidden{display:none}
 
-/* ===== COMMON COMPONENTS ===== */
-.card { background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
-.gold { color: #c9a030; }
-.btn-primary { width: 100%; background: #1a1208; color: #f5f1eb; border: none; border-radius: 14px; padding: 15px; font-size: 14px; font-family: 'DM Sans', sans-serif; font-weight: 500; cursor: pointer; letter-spacing: 0.04em; }
-.btn-secondary { background: #ede9e1; color: #1a1208; border: none; border-radius: 12px; padding: 10px 16px; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
-.btn-gold { background: #c9a030; color: #1a1208; border: none; border-radius: 14px; padding: 15px; font-size: 14px; font-family: 'DM Sans', sans-serif; font-weight: 700; cursor: pointer; width: 100%; }
-.input-field { width: 100%; background: #ede9e1; border: none; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-family: 'DM Sans', sans-serif; color: #1a1208; outline: none; }
-.input-field::placeholder { color: #b0a080; }
+/* ① BIBLIOTECA */
+.bib-header{padding:28px 24px 16px}
+.bib-header-row{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:4px}
+.bib-subtitle{font-size:13px;color:#a09070;margin-bottom:16px}
+.stats-row{display:flex;gap:10px;padding:0 24px 20px}
+.stat-box{flex:1;background:#ede9e1;border-radius:14px;padding:12px 10px;text-align:center}
+.stat-num{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#1a1208}
+.stat-lbl{font-size:9px;color:#b0a080;margin-top:2px;letter-spacing:.06em;text-transform:uppercase}
+.book-list-wrap{padding:0 24px}
+.book-card-el{margin-bottom:12px;cursor:pointer;position:relative}
+.book-card-inner{display:flex;align-items:center;gap:14px}
+.book-cover-img{width:52px;height:72px;border-radius:8px;object-fit:cover;flex-shrink:0}
+.book-cover-placeholder{width:52px;height:72px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px;color:rgba(255,255,255,.85);font-weight:700;text-align:center;line-height:1.3;padding:4px}
+.book-info-el{flex:1;min-width:0}
+.book-title-el{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:#1a1208;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.book-author-el{font-size:11px;color:#b0a080;margin-bottom:7px}
+.book-progress-text{font-size:10px;color:#b0a080;margin-top:4px}
+.book-pct-el{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#c9a030;flex-shrink:0}
+.edit-badge{position:absolute;top:10px;right:10px;background:#ede9e1;border-radius:8px;padding:4px 8px;font-size:10px;color:#b0a080}
 
-/* Progress bar */
-.pbar-bg { height: 4px; background: #ede9e1; border-radius: 4px; overflow: hidden; }
-.pbar-fill { height: 100%; background: linear-gradient(90deg, #c9a030, #e8c060); border-radius: 4px; transition: width 0.4s; }
+/* ② SESSÃO */
+.sessao-header{padding:24px 24px 16px;border-bottom:1px solid #e8e2d8}
+.sessao-book-row{display:flex;align-items:center;gap:12px}
+.sessao-cover{width:40px;height:56px;border-radius:6px;flex-shrink:0;object-fit:cover}
+.sessao-cover-ph{width:40px;height:56px;border-radius:6px;flex-shrink:0}
+.sessao-book-name{font-family:'Playfair Display',serif;font-size:16px;font-weight:700}
+.sessao-book-author{font-size:11px;color:#b0a080}
+.no-book-msg{font-size:13px;color:#b0a080}
+.timer-wrap{padding:20px 24px 16px;display:flex;flex-direction:column;align-items:center}
+.ring-container{position:relative;width:200px;height:200px;margin-bottom:20px}
+.ring-container svg{transform:rotate(-90deg)}
+.ring-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.ring-time{font-family:'Playfair Display',serif;font-size:40px;font-weight:700;color:#1a1208;line-height:1}
+.ring-sub{font-size:11px;color:#b0a080;letter-spacing:.1em;margin-top:4px}
+.timer-controls{display:flex;gap:14px;align-items:center;margin-bottom:20px}
+.ctrl-round{border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ctrl-main{width:64px;height:64px;background:#1a1208;color:#f5f1eb;font-size:24px}
+.ctrl-sec{width:50px;height:50px;background:#ede9e1;color:#1a1208;font-size:14px;font-family:'DM Sans',sans-serif;font-weight:500}
+.duration-row{display:flex;gap:8px;margin-bottom:20px;width:100%;justify-content:center;flex-wrap:wrap}
+.dur-btn{background:#ede9e1;border:none;border-radius:10px;padding:8px 14px;font-size:12px;color:#6a5a3a;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.dur-btn.active{background:#1a1208;color:#c9a030}
+.page-inputs{width:100%;display:flex;gap:12px;margin-bottom:14px}
+.page-input-card{flex:1}
+.pcard-label{font-size:10px;color:#b0a080;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.pcard-input{width:100%;background:#ede9e1;border:2px solid transparent;border-radius:12px;padding:10px;font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#1a1208;outline:none;text-align:center;-webkit-appearance:none}
+.pcard-input:focus{border-color:#c9a030}
+.pcard-sub{font-size:10px;color:#c9a030;margin-top:4px;text-align:center;min-height:14px}
+.session-result{width:100%;background:linear-gradient(135deg,#1a1208,#2e2010);border-radius:18px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.res-item{text-align:center}
+.res-num{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#c9a030}
+.res-lbl{font-size:9px;color:rgba(255,255,255,.5);letter-spacing:.08em;margin-top:2px;text-transform:uppercase}
+.res-div{width:1px;background:rgba(255,255,255,.1);height:32px}
 
-/* Modal overlay */
-.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(26,18,8,0.5); z-index: 200; align-items: flex-end; justify-content: center; max-width: 480px; margin: 0 auto; left: 50%; transform: translateX(-50%); }
-.modal-overlay.open { display: flex; }
-.modal-box { background: #f5f1eb; border-radius: 28px 28px 0 0; padding: 24px; width: 100%; max-height: 85vh; overflow-y: auto; }
-.modal-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; margin-bottom: 20px; }
-.modal-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #b0a080; margin-bottom: 6px; display: block; }
-.modal-row { margin-bottom: 16px; }
+/* ③ BÍBLIA */
+.bib2-header{padding:28px 24px 12px}
+.bib2-top-row{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
+.bib2-pct{font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:#c9a030}
+.bib2-sub{font-size:11px;color:#b0a080}
+.testament-tabs{display:flex;margin:0 24px 14px;background:#ede9e1;border-radius:12px;padding:4px}
+.t-tab{flex:1;padding:9px 4px;font-size:11px;text-align:center;border-radius:9px;color:#b0a080;cursor:pointer;transition:all .2s;border:none;background:none;font-family:'DM Sans',sans-serif}
+.t-tab.active{background:#fff;color:#1a1208;font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.bib-book-item{border-bottom:1px solid #f0ece4}
+.bib-book-row{width:100%;display:flex;align-items:center;padding:12px 24px;background:transparent;border:none;cursor:pointer;gap:12px;text-align:left;transition:background .15s}
+.bib-book-row.open{background:#faf7f2}
+.bib-badge{width:34px;height:34px;border-radius:8px;background:#ede9e1;display:flex;align-items:center;justify-content:center;font-size:9px;color:#b0a080;font-weight:700;flex-shrink:0}
+.bib-badge.done{background:#fef3d0;color:#c9a030}
+.bib-book-info{flex:1;min-width:0}
+.bib-book-name{font-size:14px;color:#1a1208;margin-bottom:4px;font-family:'Playfair Display',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bib-book-name.done{color:#c9a030}
+.bib-count{text-align:right;flex-shrink:0}
+.bib-count-num{font-size:12px;color:#b0a080}
+.bib-count-num.done{color:#c9a030;font-weight:600}
+.bib-hint{font-size:9px;color:#d0c8b8;margin-top:2px;letter-spacing:.06em}
+.bib-hint.open{color:#c9a030}
+.chapter-panel{padding:8px 24px 16px;background:#faf7f2;display:none}
+.chapter-panel.open{display:block}
+.chapters-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-bottom:12px}
+.ch-btn{height:40px;border-radius:9px;border:1px solid #e0d8c8;background:#fff;color:#b0a080;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s;width:100%}
+.ch-btn.read{border-color:#c9a030;background:#fef3d0;color:#c9a030;font-weight:700}
+.bib-quick{display:flex;gap:8px}
+.bib-quick-btn{flex:1;padding:8px;background:transparent;border:1px solid #e0d8c8;border-radius:10px;color:#b0a080;font-size:11px;cursor:pointer;font-family:'DM Sans',sans-serif}
 
-/* ============================= */
-/* ① BIBLIOTECA                  */
-/* ============================= */
-#screen-biblioteca .header { padding: 28px 24px 16px; }
-#screen-biblioteca .header-row { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 4px; }
-#screen-biblioteca .subtitle { font-size: 13px; color: #a09070; margin-bottom: 16px; }
+/* ④ FOTO STORY */
+#screen-foto{background:#111;min-height:100vh}
+.story-wrap{position:relative;width:100%;padding-top:177.77%;overflow:hidden;background:#000}
+.story-canvas-el{position:absolute;inset:0;width:100%;height:100%;display:block}
+.story-controls{padding:16px 20px 20px;background:#111}
+.story-ctrl-label{font-size:10px;color:rgba(255,255,255,.35);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.story-select{width:100%;background:#1e1e1e;border:1px solid #333;border-radius:12px;padding:12px 14px;font-size:13px;color:#c8b888;font-family:'DM Sans',sans-serif;outline:none;-webkit-appearance:none;margin-bottom:14px}
+.style-opts{display:flex;gap:8px;margin-bottom:16px}
+.style-opt{flex:1;height:44px;border-radius:12px;border:2px solid transparent;cursor:pointer;transition:border-color .2s}
+.style-opt.sel{border-color:#c9a030}
+.s0{background:linear-gradient(135deg,#1a1208,#3a2a10)}
+.s1{background:linear-gradient(135deg,#0a0a0a,#2a2a2a)}
+.s2{background:linear-gradient(135deg,#0a1a2a,#1a3a5c)}
+.s3{background:linear-gradient(135deg,#1a0a2a,#3a1a5c)}
+.story-tap-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:rgba(255,255,255,.5);pointer-events:none}
+.story-tap-hint .big{font-size:40px;margin-bottom:8px}
+.story-tap-hint p{font-size:13px;letter-spacing:.04em}
 
-.stats-row { display: flex; gap: 10px; padding: 0 24px 20px; }
-.stat-box { flex: 1; background: #ede9e1; border-radius: 14px; padding: 12px 10px; text-align: center; }
-.stat-num { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #1a1208; }
-.stat-lbl { font-size: 9px; color: #b0a080; margin-top: 2px; letter-spacing: 0.06em; text-transform: uppercase; }
-
-.book-list-item { margin: 0 24px 10px; }
-.book-card-inner { display: flex; align-items: center; gap: 14px; }
-.book-spine { width: 46px; height: 64px; border-radius: 6px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 8px; color: rgba(255,255,255,0.8); font-weight: 600; text-align: center; line-height: 1.3; padding: 4px; }
-.book-info { flex: 1; min-width: 0; }
-.book-title-el { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 700; color: #1a1208; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
-.book-author-el { font-size: 11px; color: #b0a080; margin-bottom: 6px; }
-.book-progress-text { font-size: 10px; color: #b0a080; margin-top: 4px; }
-.book-pct-el { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: #c9a030; flex-shrink: 0; }
-.add-book-btn { margin: 4px 24px 20px; display: flex; align-items: center; justify-content: center; gap: 8px; }
-
-/* ============================= */
-/* ② SESSÃO / POMODORO           */
-/* ============================= */
-#screen-sessao .header { padding: 24px 24px 16px; border-bottom: 1px solid #e8e2d8; }
-.sessao-book-row { display: flex; align-items: center; gap: 12px; }
-.sessao-spine { width: 36px; height: 50px; border-radius: 5px; flex-shrink: 0; }
-.sessao-book-name { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; }
-.sessao-book-author { font-size: 11px; color: #b0a080; }
-.no-book-msg { font-size: 13px; color: #b0a080; text-align: center; padding: 12px 0; }
-
-.timer-wrap { padding: 24px 24px 16px; display: flex; flex-direction: column; align-items: center; }
-.ring-container { position: relative; width: 200px; height: 200px; margin-bottom: 20px; }
-.ring-container svg { transform: rotate(-90deg); }
-.ring-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
-.ring-time { font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 700; color: #1a1208; line-height: 1; }
-.ring-sub { font-size: 11px; color: #b0a080; letter-spacing: 0.1em; margin-top: 4px; }
-
-.timer-controls { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; }
-.ctrl-round { border: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; }
-.ctrl-main { width: 64px; height: 64px; background: #1a1208; color: #f5f1eb; font-size: 24px; }
-.ctrl-sec { width: 50px; height: 50px; background: #ede9e1; color: #1a1208; font-size: 14px; font-family: 'DM Sans', sans-serif; font-weight: 500; }
-
-.page-inputs { width: 100%; display: flex; gap: 12px; margin-bottom: 16px; }
-.page-input-card { flex: 1; }
-.pcard-label { font-size: 10px; color: #b0a080; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
-.pcard-input { width: 100%; background: #ede9e1; border: none; border-radius: 10px; padding: 10px 12px; font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: #1a1208; outline: none; text-align: center; }
-.pcard-sub { font-size: 10px; color: #c9a030; margin-top: 4px; text-align: center; min-height: 14px; }
-
-.session-result { width: 100%; background: linear-gradient(135deg, #1a1208, #2e2010); border-radius: 18px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
-.res-item { text-align: center; }
-.res-num { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: #c9a030; }
-.res-lbl { font-size: 9px; color: rgba(255,255,255,0.5); letter-spacing: 0.08em; margin-top: 2px; text-transform: uppercase; }
-.res-div { width: 1px; background: rgba(255,255,255,0.1); height: 32px; }
-
-.duration-row { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
-.dur-btn { background: #ede9e1; border: none; border-radius: 10px; padding: 8px 14px; font-size: 12px; color: #6a5a3a; cursor: pointer; font-family: 'DM Sans', sans-serif; }
-.dur-btn.active { background: #1a1208; color: #c9a030; }
-
-/* ============================= */
-/* ③ BÍBLIA                      */
-/* ============================= */
-#screen-biblia .bib-header { padding: 28px 24px 12px; }
-.bib-top-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
-.bib-pct { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: #c9a030; }
-.bib-sub { font-size: 11px; color: #b0a080; }
-.bib-global-bar { margin-bottom: 16px; }
-
-.testament-tabs { display: flex; margin: 0 24px 14px; background: #ede9e1; border-radius: 12px; padding: 4px; }
-.t-tab { flex: 1; padding: 9px 4px; font-size: 11px; text-align: center; border-radius: 9px; color: #b0a080; cursor: pointer; transition: all 0.2s; }
-.t-tab.active { background: #fff; color: #1a1208; font-weight: 600; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
-
-.bib-book-item { border-bottom: 1px solid #f0ece4; }
-.bib-book-row { width: 100%; display: flex; align-items: center; padding: 12px 24px; background: transparent; border: none; cursor: pointer; gap: 12px; text-align: left; transition: background 0.15s; }
-.bib-book-row.open { background: #faf7f2; }
-.bib-badge { width: 34px; height: 34px; border-radius: 8px; background: #ede9e1; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #b0a080; font-weight: 700; flex-shrink: 0; }
-.bib-badge.done { background: #fef3d0; color: #c9a030; }
-.bib-book-info { flex: 1; min-width: 0; }
-.bib-book-name { font-size: 14px; color: #1a1208; margin-bottom: 4px; font-family: 'Playfair Display', serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bib-book-name.done { color: #c9a030; }
-.bib-count { text-align: right; flex-shrink: 0; }
-.bib-count-num { font-size: 12px; color: #b0a080; }
-.bib-count-num.done { color: #c9a030; font-weight: 600; }
-.bib-hint { font-size: 9px; color: #d0c8b8; margin-top: 2px; letter-spacing: 0.06em; }
-.bib-hint.open { color: #c9a030; }
-
-.chapter-panel { padding: 8px 24px 16px; background: #faf7f2; display: none; }
-.chapter-panel.open { display: block; }
-.chapters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 6px; margin-bottom: 12px; }
-.ch-btn { height: 40px; border-radius: 9px; border: 1px solid #e0d8c8; background: #fff; color: #b0a080; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.15s; width: 100%; }
-.ch-btn.read { border-color: #c9a030; background: #fef3d0; color: #c9a030; font-weight: 700; }
-.bib-quick { display: flex; gap: 8px; }
-.bib-quick-btn { flex: 1; padding: 8px; background: transparent; border: 1px solid #e0d8c8; border-radius: 10px; color: #b0a080; font-size: 11px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
-
-/* ============================= */
-/* ④ FOTO / FILTRO               */
-/* ============================= */
-#screen-foto { background: #1a1208; min-height: 100vh; }
-#screen-foto .foto-header { padding: 28px 24px 16px; }
-#screen-foto .foto-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 900; color: #f5f1eb; }
-#screen-foto .foto-sub { font-size: 13px; color: #7a6a4a; margin-top: 4px; }
-
-.filtro-preview-wrap { margin: 0 20px 16px; border-radius: 20px; overflow: hidden; position: relative; min-height: 260px; background: #2a1e0e; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-.filtro-photo-area { width: 100%; height: 260px; object-fit: cover; display: block; }
-.filtro-no-photo { color: #5a4a2a; font-size: 13px; text-align: center; padding: 20px; }
-.filtro-no-photo .icon { font-size: 40px; margin-bottom: 8px; }
-.filtro-overlay-layer { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; }
-.filtro-book-title-el { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 900; color: #fff; line-height: 1.2; margin-bottom: 4px; }
-.filtro-book-author-el { font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 14px; }
-.filtro-stats-row { display: flex; gap: 10px; }
-.filtro-stat { background: rgba(201,160,48,0.2); border: 1px solid rgba(201,160,48,0.4); border-radius: 10px; padding: 8px 12px; text-align: center; }
-.filtro-stat-num { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; color: #c9a030; }
-.filtro-stat-lbl { font-size: 9px; color: rgba(255,255,255,0.4); letter-spacing: 0.06em; margin-top: 1px; }
-.filtro-badge-el { position: absolute; top: 14px; right: 14px; background: #c9a030; border-radius: 8px; padding: 5px 10px; font-size: 9px; font-weight: 700; color: #1a1208; letter-spacing: 0.1em; text-transform: uppercase; }
-
-.foto-controls { padding: 0 20px 16px; }
-.foto-ctrl-label { font-size: 10px; color: rgba(255,255,255,0.3); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
-.foto-select { width: 100%; background: #2a1e0e; border: 1px solid #3a2a10; border-radius: 12px; padding: 12px 14px; font-size: 13px; color: #c8b888; font-family: 'DM Sans', sans-serif; outline: none; margin-bottom: 14px; }
-
-.style-opts { display: flex; gap: 8px; margin-bottom: 16px; }
-.style-opt { flex: 1; height: 48px; border-radius: 12px; border: 2px solid transparent; cursor: pointer; transition: border-color 0.2s; }
-.style-opt.sel { border-color: #c9a030; }
-.style-opt-1 { background: linear-gradient(135deg, #1a1208, #3a2a10); }
-.style-opt-2 { background: linear-gradient(135deg, #0a0a0a, #2a2a2a); }
-.style-opt-3 { background: linear-gradient(135deg, #1a0808, #3a1010); }
-.style-opt-4 { background: linear-gradient(135deg, #f5f1eb, #e8e0d0); }
-
-.foto-input-hidden { display: none; }
-
-/* ============================= */
-/* ⑤ NOTAS                       */
-/* ============================= */
-#screen-notas .notas-header { padding: 28px 24px 12px; display: flex; align-items: center; justify-content: space-between; }
-#screen-notas .page-title { flex: 1; }
-.notas-add-btn { width: 36px; height: 36px; background: #1a1208; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #f5f1eb; font-size: 22px; cursor: pointer; border: none; flex-shrink: 0; }
-
-.search-wrap { padding: 0 24px 16px; }
-.search-input { width: 100%; background: #ede9e1; border: none; border-radius: 12px; padding: 10px 14px 10px 36px; font-size: 13px; color: #1a1208; outline: none; font-family: 'DM Sans', sans-serif; }
-.search-wrap-inner { position: relative; }
-.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #b0a080; font-size: 14px; }
-
-.caderno-item { margin: 0 24px 10px; }
-.caderno-row { display: flex; align-items: center; gap: 14px; }
-.caderno-icon-el { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-.caderno-info { flex: 1; min-width: 0; }
-.caderno-name-el { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 700; color: #1a1208; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.caderno-meta-el { font-size: 11px; color: #b0a080; margin-top: 2px; }
-.caderno-arrow { color: #d0c8b8; font-size: 18px; }
-.caderno-add-row { margin: 0 24px 10px; border: 1.5px dashed #d0c8b8; border-radius: 18px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; }
-
-.divider-line { height: 1px; background: #e8e2d8; margin: 4px 24px 12px; }
-
-/* Dentro do caderno */
-.caderno-detail-header { padding: 16px 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e8e2d8; }
-.back-btn { width: 32px; height: 32px; background: #ede9e1; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #1a1208; cursor: pointer; border: none; flex-shrink: 0; }
-.caderno-detail-title { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; flex: 1; }
-
-.secao-wrap { padding: 8px 24px 0; }
-.secao-header-row { display: flex; align-items: center; gap: 8px; padding: 10px 0 6px; }
-.secao-dot { width: 7px; height: 7px; border-radius: 50%; background: #c9a030; flex-shrink: 0; }
-.secao-name-el { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #b0a080; flex: 1; }
-.secao-count-el { font-size: 10px; color: #c0b8a8; }
-.secao-add { font-size: 18px; color: #d0c8b8; cursor: pointer; }
-
-.nota-item { background: #fff; border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; display: flex; gap: 10px; box-shadow: 0 1px 6px rgba(0,0,0,0.04); cursor: pointer; }
-.nota-color-strip { width: 3px; border-radius: 3px; min-height: 44px; flex-shrink: 0; align-self: stretch; }
-.nota-content-wrap { flex: 1; min-width: 0; }
-.nota-title-el { font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; color: #1a1208; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nota-preview-el { font-size: 11px; color: #b0a080; line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.nota-date-el { font-size: 10px; color: #c0b8a8; margin-top: 4px; }
-.nota-tags-row { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
-.tag { background: #ede9e1; border-radius: 6px; padding: 2px 7px; font-size: 9px; color: #b0a080; }
-.tag-gold { background: #fef3d0; color: #c9a030; }
-
-/* Nota aberta */
-.nota-open-header { padding: 16px 24px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e8e2d8; }
-.nota-open-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 900; padding: 16px 24px 8px; line-height: 1.2; }
-.nota-meta-chips { display: flex; gap: 8px; padding: 0 24px 16px; flex-wrap: wrap; }
-.chip { background: #ede9e1; border-radius: 8px; padding: 4px 10px; font-size: 10px; color: #b0a080; }
-.chip-book { background: #fef3d0; color: #c9a030; }
-.nota-body-area { padding: 0 24px 16px; }
-.nota-text-area { width: 100%; border: none; background: transparent; font-size: 14px; font-family: 'DM Sans', sans-serif; color: #3a2e1e; line-height: 1.7; resize: none; outline: none; min-height: 80px; }
-.citacao-block { background: #fef9ee; border-left: 3px solid #c9a030; border-radius: 0 12px 12px 0; padding: 14px 16px; margin-bottom: 14px; }
-.citacao-aspas { font-size: 26px; color: #c9a030; line-height: 0.8; margin-bottom: 6px; font-family: 'Playfair Display', serif; }
-.citacao-text-area { width: 100%; border: none; background: transparent; font-family: 'Playfair Display', serif; font-size: 14px; color: #1a1208; line-height: 1.6; font-style: italic; outline: none; resize: none; }
-.citacao-ref-input { width: 100%; border: none; background: transparent; font-size: 10px; color: #b0a080; outline: none; margin-top: 6px; font-family: 'DM Sans', sans-serif; }
-.foto-nota-wrap { border-radius: 14px; overflow: hidden; margin-bottom: 14px; position: relative; }
-.foto-nota-img { width: 100%; max-height: 200px; object-fit: cover; display: block; }
-.foto-nota-caption { padding: 8px 12px; background: #ede9e1; font-size: 11px; color: #b0a080; }
-
-.nota-toolbar { display: flex; gap: 6px; padding: 12px 24px; border-top: 1px solid #e8e2d8; background: #f5f1eb; position: sticky; bottom: 70px; }
-.tool-btn { flex: 1; background: #ede9e1; border-radius: 10px; padding: 10px 4px; font-size: 16px; text-align: center; cursor: pointer; border: none; color: #6a5a3a; transition: background 0.15s; }
-.tool-btn:active { background: #1a1208; color: #c9a030; }
-
-/* ============================= */
-/* OVERLAYS DE ESTADO            */
-/* ============================= */
-.notas-view { display: block; }
-.notas-view.hidden { display: none; }
+/* ⑤ NOTAS */
+.notas-header{padding:28px 24px 12px;display:flex;align-items:center;justify-content:space-between}
+.notas-add-btn{width:36px;height:36px;background:#1a1208;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#f5f1eb;font-size:22px;cursor:pointer;border:none;flex-shrink:0}
+.search-wrap{padding:0 24px 16px}
+.search-inner{position:relative}
+.search-icon-el{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#b0a080;font-size:14px;pointer-events:none}
+.search-input-el{width:100%;background:#ede9e1;border:none;border-radius:12px;padding:10px 14px 10px 36px;font-size:13px;color:#1a1208;outline:none;font-family:'DM Sans',sans-serif}
+.caderno-item{margin:0 24px 10px}
+.caderno-inner{display:flex;align-items:center;gap:14px}
+.caderno-icon-el{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:#fef3d0}
+.caderno-info-el{flex:1;min-width:0}
+.caderno-name-el{font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:#1a1208;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.caderno-meta-el{font-size:11px;color:#b0a080;margin-top:2px}
+.cad-arrow{color:#d0c8b8;font-size:18px}
+.caderno-dashed{margin:0 24px 10px;border:1.5px dashed #d0c8b8;border-radius:18px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer}
+.divider-line{height:1px;background:#e8e2d8;margin:4px 24px 12px}
+.notas-view{display:block}
+.notas-view.hidden{display:none}
+.caderno-detail-header{padding:16px 24px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e8e2d8}
+.back-btn{width:32px;height:32px;background:#ede9e1;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#1a1208;cursor:pointer;border:none;flex-shrink:0}
+.caderno-detail-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;flex:1}
+.secao-wrap{padding:8px 24px 4px}
+.secao-header-row{display:flex;align-items:center;gap:8px;padding:10px 0 6px}
+.secao-dot{width:7px;height:7px;border-radius:50%;background:#c9a030;flex-shrink:0}
+.secao-name-el{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#b0a080;flex:1}
+.secao-count-el{font-size:10px;color:#c0b8a8}
+.secao-add-btn{font-size:20px;color:#c9a030;cursor:pointer;background:none;border:none;padding:0 4px}
+.nota-item-el{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;box-shadow:0 1px 6px rgba(0,0,0,.04);cursor:pointer}
+.nota-strip{width:3px;border-radius:3px;min-height:44px;flex-shrink:0;align-self:stretch;background:#c9a030}
+.nota-content-inner{flex:1;min-width:0}
+.nota-title-el{font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:#1a1208;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nota-preview-el{font-size:11px;color:#b0a080;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nota-date-el{font-size:10px;color:#c0b8a8;margin-top:4px}
+.nota-open-header{padding:16px 24px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e8e2d8}
+.nota-open-title-el{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;padding:16px 24px 8px;line-height:1.2;outline:none;min-height:60px}
+.nota-chips{display:flex;gap:8px;padding:0 24px 16px;flex-wrap:wrap}
+.chip{background:#ede9e1;border-radius:8px;padding:4px 10px;font-size:10px;color:#b0a080}
+.chip-book{background:#fef3d0;color:#c9a030}
+.nota-body-el{padding:0 24px 16px}
+.nota-textarea{width:100%;border:none;background:transparent;font-size:14px;font-family:'DM Sans',sans-serif;color:#3a2e1e;line-height:1.7;resize:none;outline:none;min-height:100px}
+.cit-block{background:#fef9ee;border-left:3px solid #c9a030;border-radius:0 12px 12px 0;padding:14px 16px;margin-bottom:14px}
+.cit-aspas{font-size:26px;color:#c9a030;line-height:.8;margin-bottom:6px;font-family:'Playfair Display',serif}
+.cit-textarea{width:100%;border:none;background:transparent;font-family:'Playfair Display',serif;font-size:14px;color:#1a1208;line-height:1.6;font-style:italic;outline:none;resize:none}
+.cit-ref{width:100%;border:none;background:transparent;font-size:10px;color:#b0a080;outline:none;margin-top:6px;font-family:'DM Sans',sans-serif}
+.foto-nota-wrap{border-radius:14px;overflow:hidden;margin-bottom:14px}
+.foto-nota-img{width:100%;max-height:200px;object-fit:cover;display:block}
+.foto-nota-cap{padding:8px 12px;background:#ede9e1;font-size:11px;color:#b0a080}
+.nota-toolbar{display:flex;gap:6px;padding:12px 24px;border-top:1px solid #e8e2d8;background:#f5f1eb;position:sticky;bottom:70px}
+.tool-btn-el{flex:1;background:#ede9e1;border-radius:10px;padding:10px 4px;font-size:16px;text-align:center;cursor:pointer;border:none;color:#6a5a3a}
 </style>
 </head>
 <body>
-
-<!-- APP CONTAINER -->
 <div id="app">
 
-  <!-- ① BIBLIOTECA -->
-  <div id="screen-biblioteca" class="screen active">
-    <div class="header">
-      <div class="header-row">
-        <div class="page-title">Minha<br>Biblioteca</div>
-        <button class="btn-primary" style="width:auto;padding:10px 16px;font-size:13px;" onclick="openModal('modal-addbook')">＋ Livro</button>
-      </div>
-      <div class="subtitle" id="bib-subtitle">Nenhum livro ainda</div>
+<!-- ① BIBLIOTECA -->
+<div id="screen-biblioteca" class="screen active">
+  <div class="bib-header">
+    <div class="bib-header-row">
+      <div class="page-title">Minha<br>Biblioteca</div>
+      <button class="btn-primary" style="width:auto;padding:10px 18px;font-size:13px" onclick="openAddBook()">＋ Livro</button>
     </div>
-    <div class="stats-row">
-      <div class="stat-box"><div class="stat-num" id="stat-livros">0</div><div class="stat-lbl">Livros</div></div>
-      <div class="stat-box"><div class="stat-num" id="stat-paginas">0</div><div class="stat-lbl">Páginas</div></div>
-      <div class="stat-box"><div class="stat-num" id="stat-horas">0h</div><div class="stat-lbl">Lendo</div></div>
-    </div>
-    <div class="section-label">Em andamento</div>
-    <div id="book-list-container"></div>
-    <div style="padding:0 24px 20px;">
-      <button class="btn-primary add-book-btn" onclick="openModal('modal-addbook')">＋ &nbsp;Adicionar livro</button>
-    </div>
+    <div class="bib-subtitle" id="bib-subtitle">Nenhum livro ainda</div>
   </div>
-
-  <!-- ② SESSÃO -->
-  <div id="screen-sessao" class="screen">
-    <div class="header" id="sessao-book-header">
-      <div class="sessao-book-row" id="sessao-book-display">
-        <div class="no-book-msg">Selecione um livro para iniciar</div>
-      </div>
-    </div>
-
-    <div class="timer-wrap">
-      <!-- Book selector -->
-      <select id="sessao-book-select" class="input-field" style="margin-bottom:16px;" onchange="setSessaoBook()">
-        <option value="">— Escolher livro —</option>
-      </select>
-
-      <!-- Duration -->
-      <div class="duration-row" id="duration-btns">
-        <button class="dur-btn" onclick="setDuration(15)">15'</button>
-        <button class="dur-btn active" onclick="setDuration(25)">25'</button>
-        <button class="dur-btn" onclick="setDuration(30)">30'</button>
-        <button class="dur-btn" onclick="setDuration(45)">45'</button>
-        <button class="dur-btn" onclick="setDuration(60)">60'</button>
-      </div>
-
-      <!-- Ring -->
-      <div class="ring-container">
-        <svg width="200" height="200" viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="88" fill="none" stroke="#ede9e1" stroke-width="10"/>
-          <circle id="timer-ring" cx="100" cy="100" r="88" fill="none" stroke="#c9a030" stroke-width="10"
-            stroke-dasharray="553" stroke-dashoffset="0" stroke-linecap="round" style="transition:stroke-dashoffset 1s linear;"/>
-        </svg>
-        <div class="ring-label">
-          <div class="ring-time" id="timer-display">25:00</div>
-          <div class="ring-sub" id="timer-status">PRONTO</div>
-        </div>
-      </div>
-
-      <!-- Controls -->
-      <div class="timer-controls">
-        <button class="ctrl-round ctrl-sec" onclick="resetTimer()">↺</button>
-        <button class="ctrl-round ctrl-main" id="play-btn" onclick="toggleTimer()">▶</button>
-        <button class="ctrl-round ctrl-sec" onclick="skipTimer()" style="font-size:12px;">⏭</button>
-      </div>
-
-      <!-- Page inputs -->
-      <div class="page-inputs">
-        <div class="page-input-card card">
-          <div class="pcard-label">Página inicial</div>
-          <input class="pcard-input" id="page-start" type="number" inputmode="numeric" value="" placeholder="—" onchange="calcPages()">
-          <div class="pcard-sub" id="page-start-sub"></div>
-        </div>
-        <div class="page-input-card card">
-          <div class="pcard-label">Página atual</div>
-          <input class="pcard-input" id="page-current" type="number" inputmode="numeric" value="" placeholder="—" onchange="calcPages()">
-          <div class="pcard-sub" id="page-current-sub"></div>
-        </div>
-      </div>
-
-      <!-- Result -->
-      <div class="session-result" id="session-result" style="opacity:0.3;">
-        <div class="res-item"><div class="res-num" id="res-pages">—</div><div class="res-lbl">Páginas</div></div>
-        <div class="res-div"></div>
-        <div class="res-item"><div class="res-num" id="res-time">—</div><div class="res-lbl">Lido em</div></div>
-        <div class="res-div"></div>
-        <div class="res-item"><div class="res-num" id="res-rate">—</div><div class="res-lbl">Pág/min</div></div>
-      </div>
-
-      <div style="margin-top:16px;width:100%;">
-        <button class="btn-primary" onclick="saveSession()" id="save-session-btn" style="opacity:0.5;" disabled>Salvar sessão</button>
-      </div>
-    </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="stat-livros">0</div><div class="stat-lbl">Livros</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-paginas">0</div><div class="stat-lbl">Páginas</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-horas">0h</div><div class="stat-lbl">Lendo</div></div>
   </div>
-
-  <!-- ③ BÍBLIA -->
-  <div id="screen-biblia" class="screen">
-    <div class="bib-header">
-      <div class="page-title">A Palavra</div>
-      <div class="bib-top-row" style="margin-top:8px;">
-        <div class="bib-sub" id="bib-cap-count">0 / 1189 capítulos</div>
-        <div class="bib-pct" id="bib-pct-display">0%</div>
-      </div>
-      <div class="bib-global-bar pbar-bg"><div class="pbar-fill" id="bib-global-bar" style="width:0%"></div></div>
-    </div>
-
-    <div class="testament-tabs">
-      <div class="t-tab" id="tab-vt" onclick="switchTestament('vt')">Velho Testamento</div>
-      <div class="t-tab active" id="tab-nt" onclick="switchTestament('nt')">Novo Testamento</div>
-    </div>
-
-    <div style="padding:0 24px 8px;display:flex;justify-content:space-between;align-items:center;">
-      <div style="font-size:11px;color:#b0a080;" id="testament-progress-text"></div>
-    </div>
-
-    <div id="bib-book-list"></div>
-  </div>
-
-  <!-- ④ FOTO -->
-  <div id="screen-foto" class="screen">
-    <div class="foto-header">
-      <div class="foto-title">Filtro</div>
-      <div class="foto-sub">Compartilhe sua sessão</div>
-    </div>
-
-    <div class="filtro-preview-wrap" onclick="triggerPhotoUpload()">
-      <div id="filtro-no-photo" class="filtro-no-photo">
-        <div class="icon">📷</div>
-        <div>Toque para escolher uma foto</div>
-      </div>
-      <img id="filtro-img" class="filtro-photo-area" style="display:none;" alt="">
-      <div class="filtro-overlay-layer" id="filtro-overlay" style="background:linear-gradient(to top, rgba(26,18,8,0.92) 40%, transparent 70%);">
-        <div class="filtro-book-title-el" id="filtro-book-name">—</div>
-        <div class="filtro-book-author-el" id="filtro-book-auth"></div>
-        <div class="filtro-stats-row" id="filtro-stats-row">
-          <div class="filtro-stat"><div class="filtro-stat-num" id="filtro-pages">—</div><div class="filtro-stat-lbl">páginas</div></div>
-          <div class="filtro-stat"><div class="filtro-stat-num" id="filtro-time-el">—</div><div class="filtro-stat-lbl">sessão</div></div>
-          <div class="filtro-stat"><div class="filtro-stat-num" id="filtro-prog">—</div><div class="filtro-stat-lbl">progresso</div></div>
-        </div>
-        <div class="filtro-badge-el">Lendo agora</div>
-      </div>
-    </div>
-    <input type="file" accept="image/*" id="photo-input" class="foto-input-hidden" onchange="loadPhoto(event)">
-
-    <div class="foto-controls">
-      <div class="foto-ctrl-label">Livro</div>
-      <select id="filtro-book-select" class="foto-select" onchange="updateFiltroBook()">
-        <option value="">— Escolher livro —</option>
-      </select>
-
-      <div class="foto-ctrl-label">Estilo</div>
-      <div class="style-opts">
-        <div class="style-opt style-opt-1 sel" onclick="setStyle(0,this)" id="so0"></div>
-        <div class="style-opt style-opt-2" onclick="setStyle(1,this)" id="so1"></div>
-        <div class="style-opt style-opt-3" onclick="setStyle(2,this)" id="so2"></div>
-        <div class="style-opt style-opt-4" onclick="setStyle(3,this)" id="so3"></div>
-      </div>
-
-      <button class="btn-gold" onclick="saveFilteredPhoto()">📸 &nbsp;Salvar foto</button>
-    </div>
-  </div>
-
-  <!-- ⑤ NOTAS -->
-  <div id="screen-notas" class="screen">
-
-    <!-- Vista: lista de cadernos -->
-    <div id="view-cadernos" class="notas-view">
-      <div class="notas-header">
-        <div class="page-title">Notas</div>
-        <button class="notas-add-btn" onclick="openModal('modal-addcaderno')">＋</button>
-      </div>
-      <div class="search-wrap">
-        <div class="search-wrap-inner">
-          <span class="search-icon">🔍</span>
-          <input class="search-input" placeholder="Buscar notas..." oninput="searchNotas(this.value)">
-        </div>
-      </div>
-      <div class="section-label">Vinculados à biblioteca</div>
-      <div id="cadernos-livros-list"></div>
-      <div class="divider-line"></div>
-      <div class="section-label">Cadernos independentes</div>
-      <div id="cadernos-livres-list"></div>
-      <div class="caderno-add-row" onclick="openModal('modal-addcaderno')">
-        <div class="caderno-icon-el" style="background:#f0ece4;font-size:18px;color:#b0a080;">＋</div>
-        <div class="caderno-info"><div class="caderno-name-el" style="color:#b0a080;">Novo caderno</div></div>
-      </div>
-      <div style="height:20px;"></div>
-    </div>
-
-    <!-- Vista: dentro do caderno -->
-    <div id="view-caderno-detail" class="notas-view hidden">
-      <div class="caderno-detail-header">
-        <button class="back-btn" onclick="showView('cadernos')">‹</button>
-        <div class="caderno-detail-title" id="caderno-detail-title"></div>
-        <button class="notas-add-btn" style="width:32px;height:32px;border-radius:9px;font-size:16px;" onclick="openModal('modal-addsecao')">＋</button>
-      </div>
-      <div id="secoes-list"></div>
-      <div style="height:20px;"></div>
-    </div>
-
-    <!-- Vista: nota aberta -->
-    <div id="view-nota-open" class="notas-view hidden">
-      <div class="nota-open-header">
-        <button class="back-btn" onclick="showView('caderno-detail')">‹</button>
-        <div style="flex:1;"></div>
-        <button style="background:none;border:none;font-size:18px;color:#b0a080;cursor:pointer;" onclick="deleteCurrentNota()">🗑</button>
-      </div>
-      <div contenteditable="true" class="nota-open-title" id="nota-open-title" placeholder="Título da nota"></div>
-      <div class="nota-meta-chips" id="nota-meta-chips"></div>
-      <div class="nota-body-area">
-        <textarea class="nota-text-area" id="nota-text" placeholder="Escreva suas anotações..." oninput="autoSaveNota()"></textarea>
-        <div id="nota-citacoes-area"></div>
-        <div id="nota-fotos-area"></div>
-      </div>
-      <div class="nota-toolbar">
-        <button class="tool-btn" onclick="focusTextArea()" title="Texto">T</button>
-        <button class="tool-btn" onclick="addCitacao()" title="Citação">"</button>
-        <button class="tool-btn" onclick="addFotoNota()" title="Foto">📷</button>
-        <button class="tool-btn" onclick="autoSaveNota()" title="Salvar">💾</button>
-      </div>
-      <input type="file" accept="image/*" id="nota-photo-input" class="foto-input-hidden" onchange="loadNotaPhoto(event)">
-    </div>
-
+  <div class="section-label">Em andamento</div>
+  <div class="book-list-wrap" id="book-list-container"></div>
+  <div style="padding:8px 24px 20px">
+    <button class="btn-primary" onclick="openAddBook()">＋ &nbsp;Adicionar livro</button>
   </div>
 </div>
 
-<!-- BOTTOM NAV -->
-<div id="nav">
-  <div class="nav-item active" onclick="switchScreen('biblioteca')">
-    <div class="nav-icon">📚</div>Biblioteca
+<!-- ② SESSÃO -->
+<div id="screen-sessao" class="screen">
+  <div class="sessao-header">
+    <div class="sessao-book-row" id="sessao-book-display">
+      <div class="no-book-msg">Selecione um livro abaixo</div>
+    </div>
   </div>
-  <div class="nav-item" onclick="switchScreen('sessao')">
-    <div class="nav-icon">⏱</div>Sessão
-  </div>
-  <div class="nav-item" onclick="switchScreen('biblia')">
-    <div class="nav-icon">✝</div>Bíblia
-  </div>
-  <div class="nav-item" onclick="switchScreen('foto')">
-    <div class="nav-icon">📸</div>Foto
-  </div>
-  <div class="nav-item" onclick="switchScreen('notas')">
-    <div class="nav-icon">📓</div>Notas
+  <div class="timer-wrap">
+    <select id="sessao-book-select" class="input-field" style="margin-bottom:16px" onchange="setSessaoBook()">
+      <option value="">— Escolher livro —</option>
+    </select>
+    <div class="duration-row">
+      <button class="dur-btn" onclick="setDuration(15,this)">15'</button>
+      <button class="dur-btn active" onclick="setDuration(25,this)">25'</button>
+      <button class="dur-btn" onclick="setDuration(30,this)">30'</button>
+      <button class="dur-btn" onclick="setDuration(45,this)">45'</button>
+      <button class="dur-btn" onclick="setDuration(60,this)">60'</button>
+    </div>
+    <div class="ring-container">
+      <svg width="200" height="200" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="88" fill="none" stroke="#ede9e1" stroke-width="10"/>
+        <circle id="timer-ring" cx="100" cy="100" r="88" fill="none" stroke="#c9a030" stroke-width="10" stroke-dasharray="553" stroke-dashoffset="0" stroke-linecap="round" style="transition:stroke-dashoffset 1s linear"/>
+      </svg>
+      <div class="ring-label">
+        <div class="ring-time" id="timer-display">25:00</div>
+        <div class="ring-sub" id="timer-status">PRONTO</div>
+      </div>
+    </div>
+    <div class="timer-controls">
+      <button class="ctrl-round ctrl-sec" onclick="resetTimer()">↺</button>
+      <button class="ctrl-round ctrl-main" id="play-btn" onclick="toggleTimer()">▶</button>
+      <button class="ctrl-round ctrl-sec" onclick="skipTimer()">⏭</button>
+    </div>
+    <div class="page-inputs">
+      <div class="page-input-card">
+        <div class="pcard-label">Página inicial</div>
+        <input class="pcard-input" id="page-start" type="number" inputmode="numeric" placeholder="—" oninput="calcPages()">
+        <div class="pcard-sub" id="page-start-sub"></div>
+      </div>
+      <div class="page-input-card">
+        <div class="pcard-label">Página atual</div>
+        <input class="pcard-input" id="page-current" type="number" inputmode="numeric" placeholder="—" oninput="calcPages()">
+        <div class="pcard-sub" id="page-current-sub"></div>
+      </div>
+    </div>
+    <div class="session-result" id="session-result" style="opacity:.3">
+      <div class="res-item"><div class="res-num" id="res-pages">—</div><div class="res-lbl">Páginas</div></div>
+      <div class="res-div"></div>
+      <div class="res-item"><div class="res-num" id="res-time">—</div><div class="res-lbl">Lido em</div></div>
+      <div class="res-div"></div>
+      <div class="res-item"><div class="res-num" id="res-rate">—</div><div class="res-lbl">Pág/min</div></div>
+    </div>
+    <button class="btn-primary" id="save-session-btn" onclick="saveSession()" disabled style="opacity:.5">Salvar sessão</button>
   </div>
 </div>
+
+<!-- ③ BÍBLIA -->
+<div id="screen-biblia" class="screen">
+  <div class="bib2-header">
+    <div class="page-title">A Palavra</div>
+    <div class="bib2-top-row" style="margin-top:8px">
+      <div class="bib2-sub" id="bib-cap-count">0 / 1189 capítulos</div>
+      <div class="bib2-pct" id="bib-pct-display">0%</div>
+    </div>
+    <div class="pbar-bg" style="margin-bottom:8px"><div class="pbar-fill" id="bib-global-bar" style="width:0%"></div></div>
+    <div style="font-size:11px;color:#b0a080" id="testament-progress-text"></div>
+  </div>
+  <div class="testament-tabs">
+    <button class="t-tab" id="tab-vt" onclick="switchTestament('vt')">Velho Testamento</button>
+    <button class="t-tab active" id="tab-nt" onclick="switchTestament('nt')">Novo Testamento</button>
+  </div>
+  <div id="bib-book-list"></div>
+</div>
+
+<!-- ④ FOTO STORY -->
+<div id="screen-foto" class="screen">
+  <div class="story-wrap" id="story-wrap" onclick="triggerPhotoUpload()">
+    <canvas id="story-canvas" class="story-canvas-el"></canvas>
+    <div class="story-tap-hint" id="story-tap-hint">
+      <div class="big">📷</div>
+      <p>Toque para escolher uma foto</p>
+    </div>
+  </div>
+  <input type="file" accept="image/*" id="photo-input" class="input-hidden" onchange="loadStoryPhoto(event)">
+  <div class="story-controls">
+    <div class="story-ctrl-label">Livro</div>
+    <select id="filtro-book-select" class="story-select" onchange="drawStory()">
+      <option value="">— Escolher livro —</option>
+    </select>
+    <div class="story-ctrl-label">Estilo</div>
+    <div class="style-opts">
+      <div class="style-opt s0 sel" onclick="setStoryStyle(0,this)"></div>
+      <div class="style-opt s1" onclick="setStoryStyle(1,this)"></div>
+      <div class="style-opt s2" onclick="setStoryStyle(2,this)"></div>
+      <div class="style-opt s3" onclick="setStoryStyle(3,this)"></div>
+    </div>
+    <button class="btn-gold" onclick="saveStory()">📥 &nbsp;Salvar story na galeria</button>
+  </div>
+</div>
+
+<!-- ⑤ NOTAS -->
+<div id="screen-notas" class="screen">
+  <div id="view-cadernos" class="notas-view">
+    <div class="notas-header">
+      <div class="page-title">Notas</div>
+      <button class="notas-add-btn" onclick="openModal('modal-addcaderno')">＋</button>
+    </div>
+    <div class="search-wrap">
+      <div class="search-inner">
+        <span class="search-icon-el">🔍</span>
+        <input class="search-input-el" placeholder="Buscar caderno..." oninput="searchCadernos(this.value)">
+      </div>
+    </div>
+    <div class="section-label">Vinculados à biblioteca</div>
+    <div id="cadernos-livros-list"></div>
+    <div class="divider-line"></div>
+    <div class="section-label">Cadernos independentes</div>
+    <div id="cadernos-livres-list"></div>
+    <div class="caderno-dashed" onclick="openModal('modal-addcaderno')">
+      <div class="caderno-icon-el" style="background:#f0ece4;font-size:18px;color:#b0a080">＋</div>
+      <div class="caderno-info-el"><div class="caderno-name-el" style="color:#b0a080">Novo caderno</div></div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+  <div id="view-caderno-detail" class="notas-view hidden">
+    <div class="caderno-detail-header">
+      <button class="back-btn" onclick="showNotasView('cadernos')">‹</button>
+      <div class="caderno-detail-title" id="caderno-detail-title"></div>
+      <button class="notas-add-btn" style="width:32px;height:32px;border-radius:9px;font-size:16px" onclick="openModal('modal-addsecao')">＋</button>
+    </div>
+    <div id="secoes-list"></div>
+    <div style="height:20px"></div>
+  </div>
+  <div id="view-nota-open" class="notas-view hidden">
+    <div class="nota-open-header">
+      <button class="back-btn" onclick="saveAndBack()">‹</button>
+      <div style="flex:1"></div>
+      <button style="background:none;border:none;font-size:18px;color:#b0a080;cursor:pointer" onclick="deleteCurrentNota()">🗑</button>
+    </div>
+    <div contenteditable="true" class="nota-open-title-el" id="nota-open-title" oninput="autoSaveNota()"></div>
+    <div class="nota-chips" id="nota-chips"></div>
+    <div class="nota-body-el">
+      <textarea class="nota-textarea" id="nota-text" placeholder="Escreva suas anotações..." oninput="autoSaveNota()"></textarea>
+      <div id="nota-citacoes-area"></div>
+      <div id="nota-fotos-area"></div>
+    </div>
+    <div class="nota-toolbar">
+      <button class="tool-btn-el" onclick="document.getElementById('nota-text').focus()">T</button>
+      <button class="tool-btn-el" onclick="addCitacao()">"</button>
+      <button class="tool-btn-el" onclick="document.getElementById('nota-photo-input').click()">📷</button>
+      <button class="tool-btn-el" onclick="autoSaveNota();alert('Salvo!')">💾</button>
+    </div>
+    <input type="file" accept="image/*" id="nota-photo-input" class="input-hidden" onchange="loadNotaPhoto(event)">
+  </div>
+</div>
+
+</div><!-- end #app -->
+
+<!-- NAV -->
+<nav id="nav">
+  <button class="nav-item active" onclick="switchScreen('biblioteca')"><div class="nav-icon">📚</div>Biblioteca</button>
+  <button class="nav-item" onclick="switchScreen('sessao')"><div class="nav-icon">⏱</div>Sessão</button>
+  <button class="nav-item" onclick="switchScreen('biblia')"><div class="nav-icon">✝</div>Bíblia</button>
+  <button class="nav-item" onclick="switchScreen('foto')"><div class="nav-icon">📸</div>Story</button>
+  <button class="nav-item" onclick="switchScreen('notas')"><div class="nav-icon">📓</div>Notas</button>
+</nav>
 
 <!-- MODALS -->
-<div class="modal-overlay" id="modal-addbook">
+<div class="modal-overlay" id="modal-book">
   <div class="modal-box">
-    <div class="modal-title">Adicionar livro</div>
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-book-title">Adicionar livro</div>
+    <input type="hidden" id="edit-book-id">
+    <div class="modal-row">
+      <label class="modal-label">Foto da capa</label>
+      <div id="cover-upload-area">
+        <div class="foto-upload-btn" onclick="document.getElementById('cover-input').click()">
+          <div class="icon">📷</div>
+          <span>Tirar foto ou escolher da galeria</span>
+        </div>
+      </div>
+      <input type="file" accept="image/*" id="cover-input" class="input-hidden" onchange="loadCoverPreview(event)">
+      <input type="hidden" id="cover-data">
+    </div>
     <div class="modal-row"><label class="modal-label">Título</label><input class="input-field" id="new-book-title" placeholder="Nome do livro"></div>
     <div class="modal-row"><label class="modal-label">Autor</label><input class="input-field" id="new-book-author" placeholder="Nome do autor"></div>
     <div class="modal-row"><label class="modal-label">Total de páginas</label><input class="input-field" id="new-book-pages" type="number" inputmode="numeric" placeholder="ex: 320"></div>
     <div class="modal-row"><label class="modal-label">Página atual</label><input class="input-field" id="new-book-current" type="number" inputmode="numeric" placeholder="0"></div>
-    <div style="display:flex;gap:10px;margin-top:8px;">
-      <button class="btn-secondary" style="flex:1;" onclick="closeModal('modal-addbook')">Cancelar</button>
-      <button class="btn-primary" style="flex:2;" onclick="addBook()">Adicionar</button>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('modal-book')">Cancelar</button>
+      <button class="btn-primary" onclick="saveBook()">Salvar</button>
+    </div>
+    <div id="delete-book-row" style="margin-top:12px;display:none">
+      <button style="width:100%;background:transparent;border:1px solid #e0d0c8;border-radius:12px;padding:12px;color:#c05030;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer" onclick="deleteBook()">Excluir livro</button>
     </div>
   </div>
 </div>
 
 <div class="modal-overlay" id="modal-addcaderno">
   <div class="modal-box">
+    <div class="modal-handle"></div>
     <div class="modal-title">Novo caderno</div>
     <div class="modal-row"><label class="modal-label">Nome</label><input class="input-field" id="new-caderno-name" placeholder="Nome do caderno"></div>
     <div class="modal-row">
       <label class="modal-label">Ícone</label>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;" id="icon-picker">
-        <span style="font-size:24px;cursor:pointer;padding:6px;" onclick="selectIcon('💡')">💡</span>
-        <span style="font-size:24px;cursor:pointer;padding:6px;" onclick="selectIcon('🌱')">🌱</span>
-        <span style="font-size:24px;cursor:pointer;padding:6px;" onclick="selectIcon('🎯')">🎯</span>
-        <span style="font-size:24px;cursor:pointer;padding:6px;" onclick="selectIcon('✍️')">✍️</span>
-        <span style="font-size:24px;cursor:pointer;padding:6px;" onclick="selectIcon('🔑')">🔑</span>
-        <span style="font-size:24px;cursor:pointer;padding:6px;" onclick="selectIcon('📌')">📌</span>
-        <span style="font-size:24px;cursor:pointer;padding:6px;" onclick="selectIcon('🧠')">🧠</span>
-        <span style="font-size:24px;cursor:pointer;padding:6px;" onclick="selectIcon('⭐')">⭐</span>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <span style="font-size:26px;cursor:pointer" onclick="pickIcon('💡')">💡</span>
+        <span style="font-size:26px;cursor:pointer" onclick="pickIcon('🌱')">🌱</span>
+        <span style="font-size:26px;cursor:pointer" onclick="pickIcon('🎯')">🎯</span>
+        <span style="font-size:26px;cursor:pointer" onclick="pickIcon('✍️')">✍️</span>
+        <span style="font-size:26px;cursor:pointer" onclick="pickIcon('🔑')">🔑</span>
+        <span style="font-size:26px;cursor:pointer" onclick="pickIcon('📌')">📌</span>
+        <span style="font-size:26px;cursor:pointer" onclick="pickIcon('🧠')">🧠</span>
+        <span style="font-size:26px;cursor:pointer" onclick="pickIcon('⭐')">⭐</span>
+        <span style="font-size:26px;cursor:pointer" onclick="pickIcon('🙏')">🙏</span>
+        <span style="font-size:26px;cursor:pointer" onclick="pickIcon('✝️')">✝️</span>
       </div>
-      <input class="input-field" id="new-caderno-icon" value="💡" style="margin-top:8px;">
+      <input class="input-field" id="new-caderno-icon" value="💡" placeholder="Ícone">
     </div>
-    <div style="display:flex;gap:10px;margin-top:8px;">
-      <button class="btn-secondary" style="flex:1;" onclick="closeModal('modal-addcaderno')">Cancelar</button>
-      <button class="btn-primary" style="flex:2;" onclick="addCaderno()">Criar</button>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('modal-addcaderno')">Cancelar</button>
+      <button class="btn-primary" onclick="addCaderno()">Criar</button>
     </div>
   </div>
 </div>
 
 <div class="modal-overlay" id="modal-addsecao">
   <div class="modal-box">
+    <div class="modal-handle"></div>
     <div class="modal-title">Nova seção</div>
-    <div class="modal-row"><label class="modal-label">Nome da seção</label><input class="input-field" id="new-secao-name" placeholder="ex: Citações, Reflexões..."></div>
-    <div style="display:flex;gap:10px;margin-top:8px;">
-      <button class="btn-secondary" style="flex:1;" onclick="closeModal('modal-addsecao')">Cancelar</button>
-      <button class="btn-primary" style="flex:2;" onclick="addSecao()">Criar</button>
+    <div class="modal-row"><label class="modal-label">Nome</label><input class="input-field" id="new-secao-name" placeholder="ex: Citações, Reflexões..."></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('modal-addsecao')">Cancelar</button>
+      <button class="btn-primary" onclick="addSecao()">Criar</button>
     </div>
   </div>
 </div>
 
 <div class="modal-overlay" id="modal-addnota">
   <div class="modal-box">
+    <div class="modal-handle"></div>
     <div class="modal-title">Nova nota</div>
     <div class="modal-row"><label class="modal-label">Título</label><input class="input-field" id="new-nota-title" placeholder="Título da nota"></div>
-    <div style="display:flex;gap:10px;margin-top:8px;">
-      <button class="btn-secondary" style="flex:1;" onclick="closeModal('modal-addnota')">Cancelar</button>
-      <button class="btn-primary" style="flex:2;" onclick="addNota()">Criar</button>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('modal-addnota')">Cancelar</button>
+      <button class="btn-primary" onclick="addNota()">Criar</button>
     </div>
   </div>
 </div>
 
 <script>
-/* ============================================================
-   STATE & STORAGE
-============================================================ */
-var SK = 'leitura_v1';
+// ============================================================
+// STATE
+// ============================================================
+var SK='leitura_v2';
+function load(){try{var r=localStorage.getItem(SK);return r?JSON.parse(r):null;}catch(e){return null;}}
+function save(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}}
+var S=load()||{books:[],sessions:[],lastSession:null,bibleData:{},bibleT:'nt',bibleOpen:null,cadernos:[]};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).substr(2,5);}
 
-function loadState() {
-  try { var r = localStorage.getItem(SK); return r ? JSON.parse(r) : null; } catch(e) { return null; }
-}
-function saveState() {
-  try { localStorage.setItem(SK, JSON.stringify(state)); } catch(e) {}
-}
-
-var defaultState = {
-  books: [],
-  sessions: [],
-  lastSession: null,
-  bibleData: {},
-  bibleTestament: 'nt',
-  bibleOpenBook: null,
-  cadernos: [],
-  currentCadernoId: null,
-  currentSecaoId: null,
-  currentNotaId: null
-};
-
-var state = loadState() || JSON.parse(JSON.stringify(defaultState));
-
-function uid() { return Date.now().toString(36) + Math.random().toString(36).substr(2,5); }
-
-/* ============================================================
-   NAVIGATION
-============================================================ */
-function switchScreen(name) {
-  document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
-  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
-  document.getElementById('screen-' + name).classList.add('active');
-  var navItems = document.querySelectorAll('.nav-item');
-  var idx = ['biblioteca','sessao','biblia','foto','notas'].indexOf(name);
-  if (idx >= 0) navItems[idx].classList.add('active');
-
-  if (name === 'biblioteca') renderBiblioteca();
-  if (name === 'sessao') renderSessao();
-  if (name === 'biblia') renderBiblia();
-  if (name === 'foto') renderFoto();
-  if (name === 'notas') renderNotas();
+// ============================================================
+// NAV
+// ============================================================
+function switchScreen(name){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+  document.getElementById('screen-'+name).classList.add('active');
+  var idx=['biblioteca','sessao','biblia','foto','notas'].indexOf(name);
+  document.querySelectorAll('.nav-item')[idx].classList.add('active');
+  if(name==='biblioteca')renderBiblioteca();
+  if(name==='sessao'){updateBookSelects();updateTimerDisplay();}
+  if(name==='biblia')renderBiblia();
+  if(name==='foto'){updateFiltroSelect();drawStory();}
+  if(name==='notas')renderNotas();
 }
 
-/* ============================================================
-   MODALS
-============================================================ */
-function openModal(id) { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-document.querySelectorAll('.modal-overlay').forEach(function(m) {
-  m.addEventListener('click', function(e) { if (e.target === m) m.classList.remove('open'); });
+// ============================================================
+// MODALS
+// ============================================================
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(function(m){
+  m.addEventListener('click',function(e){if(e.target===m)m.classList.remove('open');});
 });
 
-/* ============================================================
-   ① BIBLIOTECA
-============================================================ */
-var BOOK_COLORS = [
-  'linear-gradient(135deg,#8b4513,#c0692a)',
-  'linear-gradient(135deg,#1a3a5c,#2e6098)',
-  'linear-gradient(135deg,#2d5a27,#4a9040)',
-  'linear-gradient(135deg,#5c1a4a,#9a2e80)',
-  'linear-gradient(135deg,#5c4a1a,#98780a)',
-  'linear-gradient(135deg,#1a4a5c,#2e8098)',
-  'linear-gradient(135deg,#5c1a1a,#982e2e)',
-];
+// ============================================================
+// BOOK COLORS
+// ============================================================
+var COLORS=['linear-gradient(135deg,#8b4513,#c0692a)','linear-gradient(135deg,#1a3a5c,#2e6098)','linear-gradient(135deg,#2d5a27,#4a9040)','linear-gradient(135deg,#5c1a4a,#9a2e80)','linear-gradient(135deg,#5c4a1a,#98780a)','linear-gradient(135deg,#1a4a5c,#2e8098)','linear-gradient(135deg,#5c1a1a,#982e2e)'];
 
-function addBook() {
-  var title = document.getElementById('new-book-title').value.trim();
-  var author = document.getElementById('new-book-author').value.trim();
-  var pages = parseInt(document.getElementById('new-book-pages').value) || 0;
-  var current = parseInt(document.getElementById('new-book-current').value) || 0;
-  if (!title || !pages) { alert('Preencha título e total de páginas.'); return; }
-
-  var book = {
-    id: uid(),
-    title: title,
-    author: author || '',
-    pages: pages,
-    currentPage: Math.min(current, pages),
-    totalReadingTime: 0,
-    colorIdx: state.books.length % BOOK_COLORS.length,
-    addedAt: Date.now()
-  };
-  state.books.push(book);
-
-  // Create linked caderno
-  var caderno = {
-    id: uid(),
-    name: title,
-    icon: '📖',
-    bookId: book.id,
-    secoes: [],
-    createdAt: Date.now()
-  };
-  state.cadernos.push(caderno);
-
-  saveState();
-  closeModal('modal-addbook');
-  document.getElementById('new-book-title').value = '';
-  document.getElementById('new-book-author').value = '';
-  document.getElementById('new-book-pages').value = '';
-  document.getElementById('new-book-current').value = '';
-  renderBiblioteca();
-  updateSessaoSelects();
-  updateFiltroSelect();
-  renderCadernosLivros();
+// ============================================================
+// ① BIBLIOTECA
+// ============================================================
+function openAddBook(){
+  document.getElementById('edit-book-id').value='';
+  document.getElementById('new-book-title').value='';
+  document.getElementById('new-book-author').value='';
+  document.getElementById('new-book-pages').value='';
+  document.getElementById('new-book-current').value='';
+  document.getElementById('cover-data').value='';
+  document.getElementById('modal-book-title').textContent='Adicionar livro';
+  document.getElementById('delete-book-row').style.display='none';
+  document.getElementById('cover-upload-area').innerHTML='<div class="foto-upload-btn" onclick="document.getElementById(\'cover-input\').click()"><div class="icon">📷</div><span>Tirar foto ou escolher da galeria</span></div>';
+  openModal('modal-book');
 }
 
-function renderBiblioteca() {
-  var container = document.getElementById('book-list-container');
-  container.innerHTML = '';
-  var total = state.books.length;
-  var totalPages = 0;
-  var totalTime = 0;
-  state.books.forEach(function(b) { totalPages += b.currentPage || 0; totalTime += b.totalReadingTime || 0; });
-
-  document.getElementById('bib-subtitle').textContent = total === 0 ? 'Nenhum livro ainda' : total + (total === 1 ? ' livro' : ' livros');
-  document.getElementById('stat-livros').textContent = total;
-  document.getElementById('stat-paginas').textContent = totalPages;
-  document.getElementById('stat-horas').textContent = Math.round(totalTime / 60) + 'h';
-
-  if (total === 0) {
-    container.innerHTML = '<div style="padding:24px;text-align:center;color:#b0a080;font-size:13px;">Adicione seu primeiro livro ↑</div>';
-    return;
-  }
-
-  state.books.forEach(function(book) {
-    var pct = book.pages > 0 ? Math.round(book.currentPage / book.pages * 100) : 0;
-    var item = document.createElement('div');
-    item.className = 'book-list-item';
-    var card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML =
-      '<div class="book-card-inner">' +
-        '<div class="book-spine" style="background:' + BOOK_COLORS[book.colorIdx] + '">' + book.title.substr(0,12) + '</div>' +
-        '<div class="book-info">' +
-          '<div class="book-title-el">' + book.title + '</div>' +
-          '<div class="book-author-el">' + (book.author || 'Autor desconhecido') + '</div>' +
-          '<div class="pbar-bg"><div class="pbar-fill" style="width:' + pct + '%"></div></div>' +
-          '<div class="book-progress-text">' + book.currentPage + ' / ' + book.pages + ' pág.</div>' +
-        '</div>' +
-        '<div class="book-pct-el">' + pct + '%</div>' +
-      '</div>';
-    item.appendChild(card);
-    container.appendChild(item);
-  });
+function openEditBook(id){
+  var b=S.books.find(function(x){return x.id===id;});
+  if(!b)return;
+  document.getElementById('edit-book-id').value=id;
+  document.getElementById('new-book-title').value=b.title;
+  document.getElementById('new-book-author').value=b.author||'';
+  document.getElementById('new-book-pages').value=b.pages;
+  document.getElementById('new-book-current').value=b.currentPage||0;
+  document.getElementById('cover-data').value=b.cover||'';
+  document.getElementById('modal-book-title').textContent='Editar livro';
+  document.getElementById('delete-book-row').style.display='block';
+  var ua=document.getElementById('cover-upload-area');
+  if(b.cover){ua.innerHTML='<img src="'+b.cover+'" class="foto-thumb" onclick="document.getElementById(\'cover-input\').click()" style="cursor:pointer">';}
+  else{ua.innerHTML='<div class="foto-upload-btn" onclick="document.getElementById(\'cover-input\').click()"><div class="icon">📷</div><span>Tirar foto ou escolher da galeria</span></div>';}
+  openModal('modal-book');
 }
 
-/* ============================================================
-   ② SESSÃO / POMODORO
-============================================================ */
-var timerDuration = 25 * 60;
-var timerRemaining = 25 * 60;
-var timerInterval = null;
-var timerRunning = false;
-var sessionStartTime = null;
-var sessionElapsed = 0;
-
-function updateSessaoSelects() {
-  var sel = document.getElementById('sessao-book-select');
-  var val = sel.value;
-  while (sel.options.length > 1) sel.remove(1);
-  state.books.forEach(function(b) {
-    var opt = document.createElement('option');
-    opt.value = b.id;
-    opt.textContent = b.title;
-    sel.appendChild(opt);
-  });
-  if (val) sel.value = val;
-}
-
-function setSessaoBook() {
-  var id = document.getElementById('sessao-book-select').value;
-  var book = state.books.find(function(b) { return b.id === id; });
-  var display = document.getElementById('sessao-book-display');
-  if (book) {
-    display.innerHTML =
-      '<div class="sessao-spine" style="background:' + BOOK_COLORS[book.colorIdx] + '"></div>' +
-      '<div><div class="sessao-book-name">' + book.title + '</div><div class="sessao-book-author">' + (book.author || '') + '</div></div>';
-    var start = document.getElementById('page-start');
-    if (!start.value) { start.value = book.currentPage || ''; }
-    document.getElementById('page-current').value = book.currentPage || '';
-    calcPages();
-  } else {
-    display.innerHTML = '<div class="no-book-msg">Selecione um livro para iniciar</div>';
-  }
-}
-
-function setDuration(mins) {
-  if (timerRunning) return;
-  timerDuration = mins * 60;
-  timerRemaining = timerDuration;
-  document.querySelectorAll('.dur-btn').forEach(function(b) { b.classList.remove('active'); });
-  event.target.classList.add('active');
-  updateTimerDisplay();
-}
-
-function updateTimerDisplay() {
-  var m = Math.floor(timerRemaining / 60);
-  var s = timerRemaining % 60;
-  document.getElementById('timer-display').textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
-  var ratio = timerRemaining / timerDuration;
-  var circumference = 553;
-  document.getElementById('timer-ring').style.strokeDashoffset = circumference * (1 - ratio);
-  var color = timerRunning ? '#c9a030' : (timerRemaining === 0 ? '#4a9040' : '#c9a030');
-  document.getElementById('timer-ring').style.stroke = color;
-}
-
-function toggleTimer() {
-  if (timerRemaining === 0) { resetTimer(); return; }
-  if (timerRunning) {
-    clearInterval(timerInterval);
-    timerRunning = false;
-    if (sessionStartTime) { sessionElapsed += Math.floor((Date.now() - sessionStartTime) / 1000); sessionStartTime = null; }
-    document.getElementById('play-btn').textContent = '▶';
-    document.getElementById('timer-status').textContent = 'PAUSADO';
-  } else {
-    timerRunning = true;
-    sessionStartTime = Date.now();
-    document.getElementById('play-btn').textContent = '⏸';
-    document.getElementById('timer-status').textContent = 'LENDO';
-    timerInterval = setInterval(function() {
-      timerRemaining--;
-      updateTimerDisplay();
-      if (timerRemaining <= 0) {
-        clearInterval(timerInterval);
-        timerRunning = false;
-        if (sessionStartTime) { sessionElapsed += Math.floor((Date.now() - sessionStartTime) / 1000); sessionStartTime = null; }
-        document.getElementById('play-btn').textContent = '▶';
-        document.getElementById('timer-status').textContent = 'CONCLUÍDO';
-        calcPages();
-      }
-    }, 1000);
-  }
-}
-
-function resetTimer() {
-  clearInterval(timerInterval);
-  timerRunning = false;
-  sessionStartTime = null;
-  sessionElapsed = 0;
-  timerRemaining = timerDuration;
-  document.getElementById('play-btn').textContent = '▶';
-  document.getElementById('timer-status').textContent = 'PRONTO';
-  updateTimerDisplay();
-  document.getElementById('session-result').style.opacity = '0.3';
-  document.getElementById('save-session-btn').disabled = true;
-  document.getElementById('save-session-btn').style.opacity = '0.5';
-}
-
-function skipTimer() { timerRemaining = 0; updateTimerDisplay(); if (timerRunning) toggleTimer(); document.getElementById('timer-status').textContent = 'CONCLUÍDO'; calcPages(); }
-
-function calcPages() {
-  var start = parseInt(document.getElementById('page-start').value) || 0;
-  var cur = parseInt(document.getElementById('page-current').value) || 0;
-  var diff = Math.max(0, cur - start);
-  var elapsed = sessionElapsed;
-  if (sessionStartTime) elapsed += Math.floor((Date.now() - sessionStartTime) / 1000);
-  var mins = Math.max(1, Math.round(elapsed / 60));
-  var rate = elapsed > 0 ? (diff / (elapsed / 60)).toFixed(1) : '—';
-  var timeStr = mins >= 60 ? Math.floor(mins/60) + 'h' + (mins%60) + "'" : mins + "'";
-
-  document.getElementById('res-pages').textContent = diff;
-  document.getElementById('res-time').textContent = elapsed > 0 ? timeStr : '—';
-  document.getElementById('res-rate').textContent = elapsed > 0 ? rate : '—';
-
-  if (diff > 0) {
-    document.getElementById('session-result').style.opacity = '1';
-    document.getElementById('save-session-btn').disabled = false;
-    document.getElementById('save-session-btn').style.opacity = '1';
-    document.getElementById('page-current-sub').textContent = '+' + diff + ' páginas';
-  } else {
-    document.getElementById('session-result').style.opacity = '0.3';
-    document.getElementById('save-session-btn').disabled = true;
-    document.getElementById('save-session-btn').style.opacity = '0.5';
-    document.getElementById('page-current-sub').textContent = '';
-  }
-}
-
-function saveSession() {
-  var bookId = document.getElementById('sessao-book-select').value;
-  var start = parseInt(document.getElementById('page-start').value) || 0;
-  var cur = parseInt(document.getElementById('page-current').value) || 0;
-  var diff = Math.max(0, cur - start);
-  var elapsed = sessionElapsed;
-  if (sessionStartTime) elapsed += Math.floor((Date.now() - sessionStartTime) / 1000);
-
-  if (bookId && diff > 0) {
-    var book = state.books.find(function(b) { return b.id === bookId; });
-    if (book) {
-      book.currentPage = Math.min(cur, book.pages);
-      book.totalReadingTime = (book.totalReadingTime || 0) + Math.floor(elapsed / 60);
-    }
-    state.sessions.push({ bookId: bookId, pagesRead: diff, timeMin: Math.floor(elapsed/60), date: Date.now() });
-    state.lastSession = { bookId: bookId, pages: diff, timeMin: Math.floor(elapsed/60) };
-    saveState();
-    resetTimer();
-    document.getElementById('page-start').value = '';
-    document.getElementById('page-current').value = '';
-    alert('Sessão salva! ' + diff + ' páginas em ' + Math.floor(elapsed/60) + ' minutos.');
-    renderBiblioteca();
-    updateFiltroSelect();
-  }
-}
-
-function renderSessao() {
-  updateSessaoSelects();
-  updateTimerDisplay();
-}
-
-/* ============================================================
-   ③ BÍBLIA
-============================================================ */
-var VT = [
-  ["Genesis","G\u00eanesis",50,"Gn"],["Exodo","\u00caxodo",40,"\u00cax"],["Levitico","Lev\u00edtico",27,"Lv"],
-  ["Numeros","N\u00fameros",36,"Nm"],["Deuteronomio","Deuteron\u00f4mio",34,"Dt"],["Josue","Josu\u00e9",24,"Js"],
-  ["Juizes","Ju\u00edzes",21,"Jz"],["Rute","Rute",4,"Rt"],["1Samuel","1 Samuel",31,"1Sm"],
-  ["2Samuel","2 Samuel",24,"2Sm"],["1Reis","1 Reis",22,"1Rs"],["2Reis","2 Reis",25,"2Rs"],
-  ["1Cronicas","1 Cr\u00f4nicas",29,"1Cr"],["2Cronicas","2 Cr\u00f4nicas",36,"2Cr"],["Esdras","Esdras",10,"Ed"],
-  ["Neemias","Neemias",13,"Ne"],["Ester","Ester",10,"Et"],["Jo","J\u00f3",42,"J\u00f3"],
-  ["Salmos","Salmos",150,"Sl"],["Proverbios","Prov\u00e9rbios",31,"Pv"],["Eclesiastes","Eclesiastes",12,"Ec"],
-  ["Canticos","C\u00e2nticos",8,"Ct"],["Isaias","Isa\u00edas",66,"Is"],["Jeremias","Jeremias",52,"Jr"],
-  ["Lamentacoes","Lamenta\u00e7\u00f5es",5,"Lm"],["Ezequiel","Ezequiel",48,"Ez"],["Daniel","Daniel",12,"Dn"],
-  ["Oseias","Os\u00e9ias",14,"Os"],["Joel","Joel",3,"Jl"],["Amos","Am\u00f3s",9,"Am"],
-  ["Obadias","Obadias",1,"Ob"],["Jonas","Jonas",4,"Jn"],["Miqueias","Miqu\u00e9ias",7,"Mq"],
-  ["Naum","Naum",3,"Na"],["Habacuque","Habacuque",3,"Hc"],["Sofonias","Sofonias",3,"Sf"],
-  ["Ageu","Ageu",2,"Ag"],["Zacarias","Zacarias",14,"Zc"],["Malaquias","Malaquias",4,"Ml"]
-];
-var NT = [
-  ["Mateus","Mateus",28,"Mt"],["Marcos","Marcos",16,"Mc"],["Lucas","Lucas",24,"Lc"],
-  ["Joao","Jo\u00e3o",21,"Jo"],["Atos","Atos",28,"At"],["Romanos","Romanos",16,"Rm"],
-  ["1Corintios","1 Cor\u00edntios",16,"1Co"],["2Corintios","2 Cor\u00edntios",13,"2Co"],
-  ["Galatas","G\u00e1latas",6,"Gl"],["Efesios","Ef\u00e9sios",6,"Ef"],["Filipenses","Filipenses",4,"Fp"],
-  ["Colossenses","Colossenses",4,"Cl"],["1Tessalonicenses","1 Tessalonicenses",5,"1Ts"],
-  ["2Tessalonicenses","2 Tessalonicenses",3,"2Ts"],["1Timoteo","1 Tim\u00f3teo",6,"1Tm"],
-  ["2Timoteo","2 Tim\u00f3teo",4,"2Tm"],["Tito","Tito",3,"Tt"],["Filemon","Fil\u00eamon",1,"Fm"],
-  ["Hebreus","Hebreus",13,"Hb"],["Tiago","Tiago",5,"Tg"],["1Pedro","1 Pedro",5,"1Pe"],
-  ["2Pedro","2 Pedro",3,"2Pe"],["1Joao","1 Jo\u00e3o",5,"1Jo"],["2Joao","2 Jo\u00e3o",1,"2Jo"],
-  ["3Joao","3 Jo\u00e3o",1,"3Jo"],["Judas","Judas",1,"Jd"],["Apocalipse","Apocalipse",22,"Ap"]
-];
-var BIBLE_MAP = { vt: VT, nt: NT };
-var TOTAL_CHAPTERS = 1189;
-
-function bibKey(t, name) { return t + '_' + name; }
-function getBibRead(t, name) { return state.bibleData[bibKey(t, name)] || []; }
-function setBibRead(t, name, arr) { state.bibleData[bibKey(t, name)] = arr; saveState(); }
-function isBibChRead(t, name, ch) { return getBibRead(t, name).indexOf(ch) >= 0; }
-
-function totalBibRead() {
-  var n = 0;
-  for (var k in state.bibleData) n += state.bibleData[k].length;
-  return n;
-}
-
-function switchTestament(t) {
-  state.bibleTestament = t;
-  state.bibleOpenBook = null;
-  document.getElementById('tab-vt').className = 't-tab' + (t === 'vt' ? ' active' : '');
-  document.getElementById('tab-nt').className = 't-tab' + (t === 'nt' ? ' active' : '');
-  renderBiblia();
-}
-
-function renderBiblia() {
-  var tr = totalBibRead();
-  var pct = Math.round(tr / TOTAL_CHAPTERS * 100);
-  document.getElementById('bib-pct-display').textContent = pct + '%';
-  document.getElementById('bib-cap-count').textContent = tr + ' / 1189 cap\u00edtulos';
-  document.getElementById('bib-global-bar').style.width = pct + '%';
-
-  var t = state.bibleTestament;
-  var books = BIBLE_MAP[t];
-  var tRead = 0, tTotal = 0;
-  books.forEach(function(b) { tRead += getBibRead(t, b[0]).length; tTotal += b[2]; });
-  document.getElementById('testament-progress-text').textContent = tRead + ' de ' + tTotal + ' cap\u00edtulos';
-
-  var list = document.getElementById('bib-book-list');
-  list.innerHTML = '';
-
-  books.forEach(function(b) {
-    var bname = b[0], blabel = b[1], bch = b[2], babbr = b[3];
-    var readArr = getBibRead(t, bname);
-    var rc = readArr.length;
-    var isOpen = state.bibleOpenBook === bname;
-    var done = rc === bch;
-    var pct2 = bch > 0 ? Math.round(rc / bch * 100) : 0;
-
-    var item = document.createElement('div');
-    item.className = 'bib-book-item';
-
-    var row = document.createElement('button');
-    row.className = 'bib-book-row' + (isOpen ? ' open' : '');
-    row.innerHTML =
-      '<div class="bib-badge' + (done ? ' done' : '') + '">' + babbr + '</div>' +
-      '<div class="bib-book-info">' +
-        '<div class="bib-book-name' + (done ? ' done' : '') + '">' + blabel + '</div>' +
-        '<div class="pbar-bg"><div class="pbar-fill" style="width:' + pct2 + '%"></div></div>' +
-      '</div>' +
-      '<div class="bib-count"><div class="bib-count-num' + (done ? ' done' : '') + '">' + rc + '/' + bch + '</div>' +
-      '<div class="bib-hint' + (isOpen ? ' open' : '') + '">' + (isOpen ? '\u25b2' : '\u25bc') + '</div></div>';
-
-    row.addEventListener('click', function() {
-      state.bibleOpenBook = (state.bibleOpenBook === bname) ? null : bname;
-      renderBiblia();
-      if (state.bibleOpenBook === bname) {
-        setTimeout(function() { item.scrollIntoView({behavior:'smooth',block:'start'}); }, 60);
-      }
-    });
-
-    var panel = document.createElement('div');
-    panel.className = 'chapter-panel' + (isOpen ? ' open' : '');
-
-    var grid = document.createElement('div');
-    grid.className = 'chapters-grid';
-    for (var c = 1; c <= bch; c++) {
-      (function(ch) {
-        var btn = document.createElement('button');
-        var rd = isBibChRead(t, bname, ch);
-        btn.className = 'ch-btn' + (rd ? ' read' : '');
-        btn.textContent = rd ? '\u2713' : ch;
-        btn.addEventListener('click', function() {
-          var arr = getBibRead(t, bname).slice();
-          var idx = arr.indexOf(ch);
-          if (idx >= 0) arr.splice(idx, 1); else arr.push(ch);
-          setBibRead(t, bname, arr);
-          renderBiblia();
-        });
-        grid.appendChild(btn);
-      })(c);
-    }
-
-    var qa = document.createElement('div');
-    qa.className = 'bib-quick';
-    var ma = document.createElement('button');
-    ma.className = 'bib-quick-btn';
-    ma.textContent = 'Marcar todos';
-    ma.addEventListener('click', function() {
-      var all = []; for (var i = 1; i <= bch; i++) all.push(i);
-      setBibRead(t, bname, all); renderBiblia();
-    });
-    var cl = document.createElement('button');
-    cl.className = 'bib-quick-btn';
-    cl.textContent = 'Limpar';
-    cl.addEventListener('click', function() { setBibRead(t, bname, []); renderBiblia(); });
-
-    qa.appendChild(ma); qa.appendChild(cl);
-    panel.appendChild(grid); panel.appendChild(qa);
-    item.appendChild(row); item.appendChild(panel);
-    list.appendChild(item);
-  });
-}
-
-/* ============================================================
-   ④ FOTO
-============================================================ */
-var overlayStyles = [
-  'linear-gradient(to top, rgba(26,18,8,0.92) 40%, transparent 70%)',
-  'linear-gradient(to top, rgba(0,0,0,0.92) 40%, transparent 70%)',
-  'linear-gradient(to top, rgba(26,8,8,0.92) 40%, transparent 70%)',
-  'linear-gradient(to top, rgba(245,241,235,0.85) 40%, transparent 70%)'
-];
-var currentStyle = 0;
-
-function updateFiltroSelect() {
-  var sel = document.getElementById('filtro-book-select');
-  var val = sel.value;
-  while (sel.options.length > 1) sel.remove(1);
-  state.books.forEach(function(b) {
-    var opt = document.createElement('option');
-    opt.value = b.id;
-    opt.textContent = b.title;
-    sel.appendChild(opt);
-  });
-  if (val) sel.value = val;
-  updateFiltroBook();
-}
-
-function updateFiltroBook() {
-  var id = document.getElementById('filtro-book-select').value;
-  var book = state.books.find(function(b) { return b.id === id; });
-  if (book) {
-    var pct = book.pages > 0 ? Math.round(book.currentPage / book.pages * 100) + '%' : '—';
-    document.getElementById('filtro-book-name').textContent = book.title;
-    document.getElementById('filtro-book-auth').textContent = book.author || '';
-    document.getElementById('filtro-prog').textContent = pct;
-    if (state.lastSession && state.lastSession.bookId === id) {
-      document.getElementById('filtro-pages').textContent = state.lastSession.pages;
-      document.getElementById('filtro-time-el').textContent = state.lastSession.timeMin + "'";
-    } else {
-      document.getElementById('filtro-pages').textContent = '—';
-      document.getElementById('filtro-time-el').textContent = '—';
-    }
-  } else {
-    document.getElementById('filtro-book-name').textContent = '—';
-    document.getElementById('filtro-book-auth').textContent = '';
-    document.getElementById('filtro-pages').textContent = '—';
-    document.getElementById('filtro-time-el').textContent = '—';
-    document.getElementById('filtro-prog').textContent = '—';
-  }
-}
-
-function triggerPhotoUpload() { document.getElementById('photo-input').click(); }
-
-function loadPhoto(e) {
-  var file = e.target.files[0];
-  if (!file) return;
-  var reader = new FileReader();
-  reader.onload = function(ev) {
-    var img = document.getElementById('filtro-img');
-    img.src = ev.target.result;
-    img.style.display = 'block';
-    document.getElementById('filtro-no-photo').style.display = 'none';
+function loadCoverPreview(e){
+  var file=e.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    document.getElementById('cover-data').value=ev.target.result;
+    document.getElementById('cover-upload-area').innerHTML='<img src="'+ev.target.result+'" class="foto-thumb" onclick="document.getElementById(\'cover-input\').click()" style="cursor:pointer">';
   };
   reader.readAsDataURL(file);
 }
 
-function setStyle(idx, el) {
-  currentStyle = idx;
-  document.querySelectorAll('.style-opt').forEach(function(s) { s.classList.remove('sel'); });
-  el.classList.add('sel');
-  document.getElementById('filtro-overlay').style.background = overlayStyles[idx];
-  if (idx === 3) {
-    document.getElementById('filtro-book-name').style.color = '#1a1208';
-    document.getElementById('filtro-book-auth').style.color = '#6a5a3a';
+function saveBook(){
+  var title=document.getElementById('new-book-title').value.trim();
+  var pages=parseInt(document.getElementById('new-book-pages').value)||0;
+  if(!title){alert('Preencha o título.');return;}
+  if(!pages){alert('Preencha o total de páginas.');return;}
+  var editId=document.getElementById('edit-book-id').value;
+  var cover=document.getElementById('cover-data').value;
+  var current=parseInt(document.getElementById('new-book-current').value)||0;
+  var author=document.getElementById('new-book-author').value.trim();
+
+  if(editId){
+    var b=S.books.find(function(x){return x.id===editId;});
+    if(b){b.title=title;b.author=author;b.pages=pages;b.currentPage=Math.min(current,pages);if(cover)b.cover=cover;}
+    var cad=S.cadernos.find(function(c){return c.bookId===editId;});
+    if(cad)cad.name=title;
   } else {
-    document.getElementById('filtro-book-name').style.color = '#fff';
-    document.getElementById('filtro-book-auth').style.color = 'rgba(255,255,255,0.5)';
+    var book={id:uid(),title:title,author:author,pages:pages,currentPage:Math.min(current,pages),totalReadingTime:0,colorIdx:S.books.length%COLORS.length,cover:cover,addedAt:Date.now()};
+    S.books.push(book);
+    S.cadernos.push({id:uid(),name:title,icon:'📖',bookId:book.id,secoes:[],createdAt:Date.now()});
+  }
+  save();closeModal('modal-book');renderBiblioteca();updateBookSelects();updateFiltroSelect();renderCadernosLivros();
+}
+
+function deleteBook(){
+  var id=document.getElementById('edit-book-id').value;
+  if(!id)return;
+  if(!confirm('Excluir este livro?'))return;
+  S.books=S.books.filter(function(b){return b.id!==id;});
+  S.cadernos=S.cadernos.filter(function(c){return c.bookId!==id;});
+  save();closeModal('modal-book');renderBiblioteca();updateBookSelects();updateFiltroSelect();renderCadernosLivros();
+}
+
+function renderBiblioteca(){
+  var c=document.getElementById('book-list-container');c.innerHTML='';
+  var n=S.books.length,tp=0,tt=0;
+  S.books.forEach(function(b){tp+=b.currentPage||0;tt+=b.totalReadingTime||0;});
+  document.getElementById('bib-subtitle').textContent=n===0?'Nenhum livro ainda':n+(n===1?' livro':' livros');
+  document.getElementById('stat-livros').textContent=n;
+  document.getElementById('stat-paginas').textContent=tp;
+  document.getElementById('stat-horas').textContent=Math.round(tt/60)+'h';
+  if(n===0){c.innerHTML='<div style="padding:24px;text-align:center;color:#b0a080;font-size:13px">Adicione seu primeiro livro ↑</div>';return;}
+  S.books.forEach(function(b){
+    var pct=b.pages>0?Math.round(b.currentPage/b.pages*100):0;
+    var div=document.createElement('div');div.className='book-card-el card';
+    var coverEl=b.cover?'<img src="'+b.cover+'" class="book-cover-img">'
+      :'<div class="book-cover-placeholder" style="background:'+COLORS[b.colorIdx]+'">'+b.title.substr(0,14)+'</div>';
+    div.innerHTML='<div class="book-card-inner">'+coverEl+'<div class="book-info-el"><div class="book-title-el">'+b.title+'</div><div class="book-author-el">'+(b.author||'Autor desconhecido')+'</div><div class="pbar-bg"><div class="pbar-fill" style="width:'+pct+'%"></div></div><div class="book-progress-text">'+b.currentPage+' / '+b.pages+' pág.</div></div><div class="book-pct-el">'+pct+'%</div></div>';
+    div.addEventListener('click',function(){openEditBook(b.id);});
+    c.appendChild(div);
+  });
+}
+
+// ============================================================
+// ② SESSÃO
+// ============================================================
+var timerDur=25*60,timerRem=25*60,timerInt=null,timerOn=false,sessStart=null,sessElapsed=0;
+
+function updateBookSelects(){
+  var s=document.getElementById('sessao-book-select'),v=s.value;
+  while(s.options.length>1)s.remove(1);
+  S.books.forEach(function(b){var o=document.createElement('option');o.value=b.id;o.textContent=b.title;s.appendChild(o);});
+  if(v)s.value=v;
+}
+
+function setSessaoBook(){
+  var id=document.getElementById('sessao-book-select').value;
+  var b=S.books.find(function(x){return x.id===id;});
+  var d=document.getElementById('sessao-book-display');
+  if(b){
+    var cov=b.cover?'<img src="'+b.cover+'" class="sessao-cover">'
+      :'<div class="sessao-cover-ph" style="background:'+COLORS[b.colorIdx]+'"></div>';
+    d.innerHTML=cov+'<div><div class="sessao-book-name">'+b.title+'</div><div class="sessao-book-author">'+(b.author||'')+'</div></div>';
+    var ps=document.getElementById('page-start');
+    if(!ps.value)ps.value=b.currentPage||'';
+    document.getElementById('page-current').value=b.currentPage||'';
+    calcPages();
+  } else {
+    d.innerHTML='<div class="no-book-msg">Selecione um livro abaixo</div>';
   }
 }
 
-function saveFilteredPhoto() {
-  var img = document.getElementById('filtro-img');
-  if (!img.src || img.style.display === 'none') { alert('Escolha uma foto primeiro.'); return; }
-  alert('Para salvar: tire um screenshot da tela agora!\n\nDica: no iPhone pressione Lateral + Volume. No Android pressione Power + Volume.');
+function setDuration(mins,el){
+  if(timerOn)return;
+  timerDur=mins*60;timerRem=timerDur;
+  document.querySelectorAll('.dur-btn').forEach(function(b){b.classList.remove('active');});
+  el.classList.add('active');updateTimerDisplay();
 }
 
-function renderFoto() {
-  updateFiltroSelect();
-  if (state.lastSession) {
-    var book = state.books.find(function(b) { return b.id === state.lastSession.bookId; });
-    if (book) {
-      document.getElementById('filtro-book-select').value = book.id;
-      updateFiltroBook();
-    }
+function updateTimerDisplay(){
+  var m=Math.floor(timerRem/60),s=timerRem%60;
+  document.getElementById('timer-display').textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  document.getElementById('timer-ring').style.strokeDashoffset=553*(1-timerRem/timerDur);
+}
+
+function toggleTimer(){
+  if(timerRem===0){resetTimer();return;}
+  if(timerOn){
+    clearInterval(timerInt);timerOn=false;
+    if(sessStart){sessElapsed+=Math.floor((Date.now()-sessStart)/1000);sessStart=null;}
+    document.getElementById('play-btn').textContent='▶';document.getElementById('timer-status').textContent='PAUSADO';
+  } else {
+    timerOn=true;sessStart=Date.now();
+    document.getElementById('play-btn').textContent='⏸';document.getElementById('timer-status').textContent='LENDO';
+    timerInt=setInterval(function(){
+      timerRem--;updateTimerDisplay();
+      if(timerRem<=0){clearInterval(timerInt);timerOn=false;if(sessStart){sessElapsed+=Math.floor((Date.now()-sessStart)/1000);sessStart=null;}
+      document.getElementById('play-btn').textContent='▶';document.getElementById('timer-status').textContent='CONCLUÍDO';calcPages();}
+    },1000);
   }
 }
 
-/* ============================================================
-   ⑤ NOTAS
-============================================================ */
-var currentCadernoId = null;
-var currentSecaoId = null;
-var currentNotaId = null;
-var selectedIcon = '💡';
-
-function selectIcon(icon) { selectedIcon = icon; document.getElementById('new-caderno-icon').value = icon; }
-
-function showView(name) {
-  document.querySelectorAll('.notas-view').forEach(function(v) { v.classList.add('hidden'); });
-  document.getElementById('view-' + name).classList.remove('hidden');
-  document.getElementById('app').scrollTop = 0;
+function resetTimer(){
+  clearInterval(timerInt);timerOn=false;sessStart=null;sessElapsed=0;timerRem=timerDur;
+  document.getElementById('play-btn').textContent='▶';document.getElementById('timer-status').textContent='PRONTO';
+  updateTimerDisplay();document.getElementById('session-result').style.opacity='.3';
+  document.getElementById('save-session-btn').disabled=true;document.getElementById('save-session-btn').style.opacity='.5';
 }
 
-function addCaderno() {
-  var name = document.getElementById('new-caderno-name').value.trim();
-  var icon = document.getElementById('new-caderno-icon').value || selectedIcon;
-  if (!name) { alert('Dê um nome ao caderno.'); return; }
-  state.cadernos.push({ id: uid(), name: name, icon: icon, bookId: null, secoes: [], createdAt: Date.now() });
-  saveState();
-  closeModal('modal-addcaderno');
-  document.getElementById('new-caderno-name').value = '';
+function skipTimer(){timerRem=0;updateTimerDisplay();if(timerOn)toggleTimer();else{document.getElementById('timer-status').textContent='CONCLUÍDO';calcPages();}}
+
+function calcPages(){
+  var ps=parseInt(document.getElementById('page-start').value)||0;
+  var pc=parseInt(document.getElementById('page-current').value)||0;
+  var diff=Math.max(0,pc-ps);
+  var el=sessElapsed+(sessStart?Math.floor((Date.now()-sessStart)/1000):0);
+  var mins=Math.max(1,Math.round(el/60));
+  var rate=el>0?(diff/(el/60)).toFixed(1):'—';
+  var ts=mins>=60?Math.floor(mins/60)+"h"+(mins%60)+"'":mins+"'";
+  document.getElementById('res-pages').textContent=diff;
+  document.getElementById('res-time').textContent=el>0?ts:'—';
+  document.getElementById('res-rate').textContent=el>0?rate:'—';
+  document.getElementById('page-current-sub').textContent=diff>0?'+'+diff+' págs':'';
+  if(diff>0){document.getElementById('session-result').style.opacity='1';document.getElementById('save-session-btn').disabled=false;document.getElementById('save-session-btn').style.opacity='1';}
+  else{document.getElementById('session-result').style.opacity='.3';document.getElementById('save-session-btn').disabled=true;document.getElementById('save-session-btn').style.opacity='.5';}
+}
+
+function saveSession(){
+  var id=document.getElementById('sessao-book-select').value;
+  var ps=parseInt(document.getElementById('page-start').value)||0;
+  var pc=parseInt(document.getElementById('page-current').value)||0;
+  var diff=Math.max(0,pc-ps);
+  var el=sessElapsed+(sessStart?Math.floor((Date.now()-sessStart)/1000):0);
+  if(id&&diff>0){
+    var b=S.books.find(function(x){return x.id===id;});
+    if(b){b.currentPage=Math.min(pc,b.pages);b.totalReadingTime=(b.totalReadingTime||0)+Math.floor(el/60);}
+    S.sessions.push({bookId:id,pages:diff,mins:Math.floor(el/60),date:Date.now()});
+    S.lastSession={bookId:id,pages:diff,mins:Math.floor(el/60)};
+    save();resetTimer();
+    document.getElementById('page-start').value='';document.getElementById('page-current').value='';
+    alert('Sessão salva! '+diff+' páginas em '+Math.floor(el/60)+' minutos.');
+    renderBiblioteca();updateFiltroSelect();
+  }
+}
+
+// ============================================================
+// ③ BÍBLIA
+// ============================================================
+var VT=[["Genesis","G\u00eanesis",50,"Gn"],["Exodo","\u00caxodo",40,"\u00cax"],["Levitico","Lev\u00edtico",27,"Lv"],["Numeros","N\u00fameros",36,"Nm"],["Deuteronomio","Deuteron\u00f4mio",34,"Dt"],["Josue","Josu\u00e9",24,"Js"],["Juizes","Ju\u00edzes",21,"Jz"],["Rute","Rute",4,"Rt"],["1Samuel","1 Samuel",31,"1Sm"],["2Samuel","2 Samuel",24,"2Sm"],["1Reis","1 Reis",22,"1Rs"],["2Reis","2 Reis",25,"2Rs"],["1Cronicas","1 Cr\u00f4nicas",29,"1Cr"],["2Cronicas","2 Cr\u00f4nicas",36,"2Cr"],["Esdras","Esdras",10,"Ed"],["Neemias","Neemias",13,"Ne"],["Ester","Ester",10,"Et"],["Jo","J\u00f3",42,"J\u00f3"],["Salmos","Salmos",150,"Sl"],["Proverbios","Prov\u00e9rbios",31,"Pv"],["Eclesiastes","Eclesiastes",12,"Ec"],["Canticos","C\u00e2nticos",8,"Ct"],["Isaias","Isa\u00edas",66,"Is"],["Jeremias","Jeremias",52,"Jr"],["Lamentacoes","Lamenta\u00e7\u00f5es",5,"Lm"],["Ezequiel","Ezequiel",48,"Ez"],["Daniel","Daniel",12,"Dn"],["Oseias","Os\u00e9ias",14,"Os"],["Joel","Joel",3,"Jl"],["Amos","Am\u00f3s",9,"Am"],["Obadias","Obadias",1,"Ob"],["Jonas","Jonas",4,"Jn"],["Miqueias","Miqu\u00e9ias",7,"Mq"],["Naum","Naum",3,"Na"],["Habacuque","Habacuque",3,"Hc"],["Sofonias","Sofonias",3,"Sf"],["Ageu","Ageu",2,"Ag"],["Zacarias","Zacarias",14,"Zc"],["Malaquias","Malaquias",4,"Ml"]];
+var NT=[["Mateus","Mateus",28,"Mt"],["Marcos","Marcos",16,"Mc"],["Lucas","Lucas",24,"Lc"],["Joao","Jo\u00e3o",21,"Jo"],["Atos","Atos",28,"At"],["Romanos","Romanos",16,"Rm"],["1Corintios","1 Cor\u00edntios",16,"1Co"],["2Corintios","2 Cor\u00edntios",13,"2Co"],["Galatas","G\u00e1latas",6,"Gl"],["Efesios","Ef\u00e9sios",6,"Ef"],["Filipenses","Filipenses",4,"Fp"],["Colossenses","Colossenses",4,"Cl"],["1Tessalonicenses","1 Tessalonicenses",5,"1Ts"],["2Tessalonicenses","2 Tessalonicenses",3,"2Ts"],["1Timoteo","1 Tim\u00f3teo",6,"1Tm"],["2Timoteo","2 Tim\u00f3teo",4,"2Tm"],["Tito","Tito",3,"Tt"],["Filemon","Fil\u00eamon",1,"Fm"],["Hebreus","Hebreus",13,"Hb"],["Tiago","Tiago",5,"Tg"],["1Pedro","1 Pedro",5,"1Pe"],["2Pedro","2 Pedro",3,"2Pe"],["1Joao","1 Jo\u00e3o",5,"1Jo"],["2Joao","2 Jo\u00e3o",1,"2Jo"],["3Joao","3 Jo\u00e3o",1,"3Jo"],["Judas","Judas",1,"Jd"],["Apocalipse","Apocalipse",22,"Ap"]];
+var BMAP={vt:VT,nt:NT};
+
+function bkey(t,n){return t+'_'+n;}
+function getRead(t,n){return S.bibleData[bkey(t,n)]||[];}
+function setRead(t,n,a){S.bibleData[bkey(t,n)]=a;save();}
+function totalBibRead(){var n=0;for(var k in S.bibleData)n+=S.bibleData[k].length;return n;}
+
+function switchTestament(t){
+  S.bibleT=t;S.bibleOpen=null;
+  document.getElementById('tab-vt').className='t-tab'+(t==='vt'?' active':'');
+  document.getElementById('tab-nt').className='t-tab'+(t==='nt'?' active':'');
+  renderBiblia();
+}
+
+function renderBiblia(){
+  var tr=totalBibRead(),pct=Math.round(tr/1189*100);
+  document.getElementById('bib-pct-display').textContent=pct+'%';
+  document.getElementById('bib-cap-count').textContent=tr+' / 1189 cap\u00edtulos';
+  document.getElementById('bib-global-bar').style.width=pct+'%';
+  var t=S.bibleT,books=BMAP[t],tR=0,tT=0;
+  books.forEach(function(b){tR+=getRead(t,b[0]).length;tT+=b[2];});
+  document.getElementById('testament-progress-text').textContent=tR+' de '+tT+' cap\u00edtulos';
+  var list=document.getElementById('bib-book-list');list.innerHTML='';
+  books.forEach(function(b){
+    var bn=b[0],bl=b[1],bc=b[2],ba=b[3];
+    var ra=getRead(t,bn),rc=ra.length,isOpen=S.bibleOpen===bn,done=rc===bc,pct2=bc>0?Math.round(rc/bc*100):0;
+    var item=document.createElement('div');item.className='bib-book-item';
+    var row=document.createElement('button');row.className='bib-book-row'+(isOpen?' open':'');
+    row.innerHTML='<div class="bib-badge'+(done?' done':'')+'">'+ba+'</div><div class="bib-book-info"><div class="bib-book-name'+(done?' done':'')+'">'+bl+'</div><div class="pbar-bg"><div class="pbar-fill" style="width:'+pct2+'%"></div></div></div><div class="bib-count"><div class="bib-count-num'+(done?' done':'')+'">'+rc+'/'+bc+'</div><div class="bib-hint'+(isOpen?' open':'')+'">'+( isOpen?'\u25b2':'\u25bc')+'</div></div>';
+    row.addEventListener('click',function(){S.bibleOpen=S.bibleOpen===bn?null:bn;renderBiblia();if(S.bibleOpen===bn)setTimeout(function(){item.scrollIntoView({behavior:'smooth',block:'start'});},60);});
+    var panel=document.createElement('div');panel.className='chapter-panel'+(isOpen?' open':'');
+    var grid=document.createElement('div');grid.className='chapters-grid';
+    for(var c=1;c<=bc;c++){(function(ch){var btn=document.createElement('button');var rd=ra.indexOf(ch)>=0;btn.className='ch-btn'+(rd?' read':'');btn.textContent=rd?'\u2713':ch;btn.addEventListener('click',function(){var a=getRead(t,bn).slice();var i=a.indexOf(ch);if(i>=0)a.splice(i,1);else a.push(ch);setRead(t,bn,a);renderBiblia();});grid.appendChild(btn);})(c);}
+    var qa=document.createElement('div');qa.className='bib-quick';
+    var ma=document.createElement('button');ma.className='bib-quick-btn';ma.textContent='Marcar todos';ma.addEventListener('click',function(){var a=[];for(var i=1;i<=bc;i++)a.push(i);setRead(t,bn,a);renderBiblia();});
+    var cl=document.createElement('button');cl.className='bib-quick-btn';cl.textContent='Limpar';cl.addEventListener('click',function(){setRead(t,bn,[]);renderBiblia();});
+    qa.appendChild(ma);qa.appendChild(cl);panel.appendChild(grid);panel.appendChild(qa);item.appendChild(row);item.appendChild(panel);list.appendChild(item);
+  });
+}
+
+// ============================================================
+// ④ STORY CANVAS
+// ============================================================
+var storyImg=null,storyStyle=0;
+var GRADIENTS=[
+  ['rgba(26,18,8,0.0)','rgba(26,18,8,0.95)'],
+  ['rgba(0,0,0,0.0)','rgba(0,0,0,0.95)'],
+  ['rgba(0,20,40,0.0)','rgba(0,20,60,0.95)'],
+  ['rgba(20,0,40,0.0)','rgba(30,0,60,0.95)']
+];
+
+function triggerPhotoUpload(){document.getElementById('photo-input').click();}
+
+function loadStoryPhoto(e){
+  var file=e.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var img=new Image();
+    img.onload=function(){storyImg=img;document.getElementById('story-tap-hint').style.display='none';drawStory();};
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateFiltroSelect(){
+  var s=document.getElementById('filtro-book-select'),v=s.value;
+  while(s.options.length>1)s.remove(1);
+  S.books.forEach(function(b){var o=document.createElement('option');o.value=b.id;o.textContent=b.title;s.appendChild(o);});
+  if(v)s.value=v;
+  if(!v&&S.lastSession){var b=S.books.find(function(x){return x.id===S.lastSession.bookId;});if(b)s.value=b.id;}
+}
+
+function setStoryStyle(idx,el){
+  storyStyle=idx;
+  document.querySelectorAll('.style-opt').forEach(function(s){s.classList.remove('sel');});
+  el.classList.add('sel');drawStory();
+}
+
+function drawStory(){
+  var wrap=document.getElementById('story-wrap');
+  var canvas=document.getElementById('story-canvas');
+  var W=wrap.offsetWidth,H=Math.round(W*16/9);
+  canvas.width=W*2;canvas.height=H*2;
+  canvas.style.width=W+'px';canvas.style.height=H+'px';
+  wrap.style.paddingTop='';wrap.style.height=H+'px';
+  var ctx=canvas.getContext('2d');
+  ctx.scale(2,2);
+  ctx.clearRect(0,0,W,H);
+
+  if(storyImg){
+    // Fill cover
+    var iR=storyImg.width/storyImg.height,cR=W/H;
+    var sw,sh,sx,sy;
+    if(iR>cR){sh=storyImg.height;sw=sh*cR;sx=(storyImg.width-sw)/2;sy=0;}
+    else{sw=storyImg.width;sh=sw/cR;sx=0;sy=(storyImg.height-sh)/2;}
+    ctx.drawImage(storyImg,sx,sy,sw,sh,0,0,W,H);
+  } else {
+    ctx.fillStyle='#1a1208';ctx.fillRect(0,0,W,H);
+  }
+
+  // Gradient overlay (bottom 60%)
+  var g=ctx.createLinearGradient(0,H*0.35,0,H);
+  g.addColorStop(0,GRADIENTS[storyStyle][0]);
+  g.addColorStop(1,GRADIENTS[storyStyle][1]);
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+
+  // Book data
+  var bookId=document.getElementById('filtro-book-select').value;
+  var book=S.books.find(function(x){return x.id===bookId;});
+  var pages=S.lastSession&&S.lastSession.bookId===bookId?S.lastSession.pages:null;
+  var mins=S.lastSession&&S.lastSession.bookId===bookId?S.lastSession.mins:null;
+  var pct=book&&book.pages>0?Math.round(book.currentPage/book.pages*100):null;
+
+  // Badge
+  ctx.fillStyle='#c9a030';
+  roundRect(ctx,W-110,20,90,28,8);ctx.fill();
+  ctx.fillStyle='#1a1208';ctx.font='bold 10px DM Sans,sans-serif';ctx.textAlign='center';
+  ctx.fillText('LENDO AGORA',W-65,39);
+
+  // Stats boxes
+  var stats=[];
+  if(pages!==null)stats.push({val:pages,lbl:'páginas'});
+  if(mins!==null)stats.push({val:mins+"'",lbl:'sessão'});
+  if(pct!==null)stats.push({val:pct+'%',lbl:'progresso'});
+
+  var boxW=72,boxH=52,gap=10,totalW=stats.length*(boxW+gap)-gap;
+  var startX=(W-totalW)/2;
+  stats.forEach(function(st,i){
+    var x=startX+i*(boxW+gap),y=H-boxH-80;
+    ctx.fillStyle='rgba(201,160,48,0.15)';
+    roundRect(ctx,x,y,boxW,boxH,10);ctx.fill();
+    ctx.strokeStyle='rgba(201,160,48,0.5)';ctx.lineWidth=1;
+    roundRect(ctx,x,y,boxW,boxH,10);ctx.stroke();
+    ctx.fillStyle='#c9a030';ctx.font='bold 20px Georgia,serif';ctx.textAlign='center';
+    ctx.fillText(st.val,x+boxW/2,y+30);
+    ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='9px DM Sans,sans-serif';
+    ctx.fillText(st.lbl.toUpperCase(),x+boxW/2,y+45);
+  });
+
+  // Book title
+  ctx.textAlign='left';
+  ctx.fillStyle='#fff';
+  var titleText=book?book.title:'—';
+  ctx.font='bold 22px Georgia,serif';
+  wrapText(ctx,titleText,24,H-stats.length>0?68:56,W-48,28);
+
+  // Author
+  ctx.fillStyle='rgba(255,255,255,0.5)';ctx.font='12px DM Sans,sans-serif';
+  ctx.fillText(book&&book.author?book.author:'',24,H-38);
+
+  // Progress bar
+  if(pct!==null){
+    ctx.fillStyle='rgba(255,255,255,0.15)';roundRect(ctx,24,H-26,W-48,4,2);ctx.fill();
+    ctx.fillStyle='#c9a030';roundRect(ctx,24,H-26,Math.max(4,(W-48)*pct/100),4,2);ctx.fill();
+  }
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+
+function wrapText(ctx,text,x,y,maxW,lineH){
+  var words=text.split(' '),line='';
+  for(var i=0;i<words.length;i++){var t=line+words[i]+' ';if(ctx.measureText(t).width>maxW&&i>0){ctx.fillText(line,x,y);line=words[i]+' ';y+=lineH;}else line=t;}
+  ctx.fillText(line,x,y);
+}
+
+function saveStory(){
+  var canvas=document.getElementById('story-canvas');
+  var link=document.createElement('a');
+  link.download='story-leitura.png';
+  link.href=canvas.toDataURL('image/png');
+  link.click();
+  setTimeout(function(){alert('Story salvo! Se não abriu a galeria, o arquivo foi baixado. No iPhone, toque em "Compartilhar" no arquivo e salve em "Fotos".');},500);
+}
+
+// ============================================================
+// ⑤ NOTAS
+// ============================================================
+var curCaderno=null,curSecao=null,curNota=null;
+
+function pickIcon(i){document.getElementById('new-caderno-icon').value=i;}
+
+function showNotasView(name){
+  document.querySelectorAll('.notas-view').forEach(function(v){v.classList.add('hidden');});
+  document.getElementById('view-'+name).classList.remove('hidden');
+  document.getElementById('app').scrollTop=0;
+}
+
+function addCaderno(){
+  var name=document.getElementById('new-caderno-name').value.trim();
+  var icon=document.getElementById('new-caderno-icon').value||'💡';
+  if(!name){alert('Dê um nome ao caderno.');return;}
+  S.cadernos.push({id:uid(),name:name,icon:icon,bookId:null,secoes:[],createdAt:Date.now()});
+  save();closeModal('modal-addcaderno');
+  document.getElementById('new-caderno-name').value='';
+  document.getElementById('new-caderno-icon').value='💡';
   renderNotas();
 }
 
-function openCaderno(id) {
-  currentCadernoId = id;
-  var cad = state.cadernos.find(function(c) { return c.id === id; });
-  if (!cad) return;
-  document.getElementById('caderno-detail-title').textContent = cad.name;
-  renderSecoes();
-  showView('caderno-detail');
+function openCaderno(id){
+  curCaderno=id;
+  var cad=S.cadernos.find(function(c){return c.id===id;});
+  if(!cad)return;
+  document.getElementById('caderno-detail-title').textContent=cad.name;
+  renderSecoes();showNotasView('caderno-detail');
 }
 
-function addSecao() {
-  var name = document.getElementById('new-secao-name').value.trim();
-  if (!name) { alert('Dê um nome à seção.'); return; }
-  var cad = state.cadernos.find(function(c) { return c.id === currentCadernoId; });
-  if (!cad) return;
-  if (!cad.secoes) cad.secoes = [];
-  cad.secoes.push({ id: uid(), name: name, notas: [], createdAt: Date.now() });
-  saveState();
-  closeModal('modal-addsecao');
-  document.getElementById('new-secao-name').value = '';
+function addSecao(){
+  var name=document.getElementById('new-secao-name').value.trim();
+  if(!name){alert('Dê um nome à seção.');return;}
+  var cad=S.cadernos.find(function(c){return c.id===curCaderno;});
+  if(!cad)return;
+  if(!cad.secoes)cad.secoes=[];
+  cad.secoes.push({id:uid(),name:name,notas:[],createdAt:Date.now()});
+  save();closeModal('modal-addsecao');
+  document.getElementById('new-secao-name').value='';
   renderSecoes();
 }
 
-function openNota(secaoId, notaId) {
-  currentSecaoId = secaoId;
-  currentNotaId = notaId;
-  var cad = state.cadernos.find(function(c) { return c.id === currentCadernoId; });
-  var secao = cad && cad.secoes.find(function(s) { return s.id === secaoId; });
-  var nota = secao && secao.notas.find(function(n) { return n.id === notaId; });
-  if (!nota) return;
-
-  var titleEl = document.getElementById('nota-open-title');
-  titleEl.textContent = nota.title;
-  document.getElementById('nota-text').value = nota.text || '';
-
-  // chips
-  var chips = document.getElementById('nota-meta-chips');
-  chips.innerHTML = '';
-  if (cad.bookId) {
-    var book = state.books.find(function(b) { return b.id === cad.bookId; });
-    if (book) chips.innerHTML += '<span class="chip chip-book">📖 ' + book.title + '</span>';
-  }
-  chips.innerHTML += '<span class="chip">' + secao.name + '</span>';
-
-  // citações
-  var citArea = document.getElementById('nota-citacoes-area');
-  citArea.innerHTML = '';
-  (nota.citacoes || []).forEach(function(c, i) {
-    citArea.appendChild(buildCitacaoEl(c, i));
-  });
-
-  // fotos
-  var fotosArea = document.getElementById('nota-fotos-area');
-  fotosArea.innerHTML = '';
-  (nota.fotos || []).forEach(function(f) {
-    var wrap = document.createElement('div');
-    wrap.className = 'foto-nota-wrap';
-    var img = document.createElement('img');
-    img.className = 'foto-nota-img';
-    img.src = f.src;
-    var cap = document.createElement('div');
-    cap.className = 'foto-nota-caption';
-    cap.textContent = f.caption || '';
-    wrap.appendChild(img); wrap.appendChild(cap);
-    fotosArea.appendChild(wrap);
-  });
-
-  showView('nota-open');
+function addNota(){
+  var title=document.getElementById('new-nota-title').value.trim()||'Sem título';
+  var cad=S.cadernos.find(function(c){return c.id===curCaderno;});
+  var sec=cad&&cad.secoes.find(function(s){return s.id===curSecao;});
+  if(!sec)return;
+  var nota={id:uid(),title:title,text:'',citacoes:[],fotos:[],createdAt:Date.now()};
+  sec.notas.push(nota);save();closeModal('modal-addnota');
+  document.getElementById('new-nota-title').value='';
+  renderSecoes();openNota(curSecao,nota.id);
 }
 
-function buildCitacaoEl(cit, idx) {
-  var block = document.createElement('div');
-  block.className = 'citacao-block';
-  block.innerHTML =
-    '<div class="citacao-aspas">\u201c</div>' +
-    '<textarea class="citacao-text-area" rows="3" placeholder="Citação..." onchange="updateCitacao(' + idx + ', \'text\', this.value)">' + (cit.text || '') + '</textarea>' +
-    '<input class="citacao-ref-input" placeholder="Referência (autor, pág...)" value="' + (cit.ref || '') + '" onchange="updateCitacao(' + idx + ', \'ref\', this.value)">';
+function openNota(secId,notaId){
+  curSecao=secId;curNota=notaId;
+  var cad=S.cadernos.find(function(c){return c.id===curCaderno;});
+  var sec=cad&&cad.secoes.find(function(s){return s.id===secId;});
+  var nota=sec&&sec.notas.find(function(n){return n.id===notaId;});
+  if(!nota)return;
+  document.getElementById('nota-open-title').textContent=nota.title;
+  document.getElementById('nota-text').value=nota.text||'';
+  var chips=document.getElementById('nota-chips');chips.innerHTML='';
+  if(cad.bookId){var b=S.books.find(function(x){return x.id===cad.bookId;});if(b)chips.innerHTML+='<span class="chip chip-book">📖 '+b.title+'</span>';}
+  chips.innerHTML+='<span class="chip">'+sec.name+'</span>';
+  var ca=document.getElementById('nota-citacoes-area');ca.innerHTML='';
+  (nota.citacoes||[]).forEach(function(c,i){ca.appendChild(buildCitEl(c,i));});
+  var fa=document.getElementById('nota-fotos-area');fa.innerHTML='';
+  (nota.fotos||[]).forEach(function(f){
+    var w=document.createElement('div');w.className='foto-nota-wrap';
+    var img=document.createElement('img');img.className='foto-nota-img';img.src=f.src;
+    var cap=document.createElement('div');cap.className='foto-nota-cap';cap.textContent=f.caption||'';
+    w.appendChild(img);w.appendChild(cap);fa.appendChild(w);
+  });
+  showNotasView('nota-open');
+}
+
+function buildCitEl(cit,idx){
+  var block=document.createElement('div');block.className='cit-block';
+  block.innerHTML='<div class="cit-aspas">\u201c</div><textarea class="cit-textarea" rows="3" placeholder="Citação...">'+(cit.text||'')+'</textarea><input class="cit-ref" placeholder="Referência..." value="'+(cit.ref||'')+'">';
+  block.querySelector('textarea').addEventListener('input',function(){updateCit(idx,'text',this.value);});
+  block.querySelector('input').addEventListener('input',function(){updateCit(idx,'ref',this.value);});
   return block;
 }
 
-function addCitacao() {
-  var cad = state.cadernos.find(function(c) { return c.id === currentCadernoId; });
-  var secao = cad && cad.secoes.find(function(s) { return s.id === currentSecaoId; });
-  var nota = secao && secao.notas.find(function(n) { return n.id === currentNotaId; });
-  if (!nota) return;
-  if (!nota.citacoes) nota.citacoes = [];
-  nota.citacoes.push({ text: '', ref: '' });
-  saveState();
-  var citArea = document.getElementById('nota-citacoes-area');
-  citArea.appendChild(buildCitacaoEl(nota.citacoes[nota.citacoes.length-1], nota.citacoes.length-1));
+function updateCit(idx,field,val){
+  var cad=S.cadernos.find(function(c){return c.id===curCaderno;});
+  var sec=cad&&cad.secoes.find(function(s){return s.id===curSecao;});
+  var nota=sec&&sec.notas.find(function(n){return n.id===curNota;});
+  if(!nota||!nota.citacoes[idx])return;
+  nota.citacoes[idx][field]=val;save();
 }
 
-function updateCitacao(idx, field, val) {
-  var cad = state.cadernos.find(function(c) { return c.id === currentCadernoId; });
-  var secao = cad && cad.secoes.find(function(s) { return s.id === currentSecaoId; });
-  var nota = secao && secao.notas.find(function(n) { return n.id === currentNotaId; });
-  if (!nota || !nota.citacoes || !nota.citacoes[idx]) return;
-  nota.citacoes[idx][field] = val;
-  saveState();
+function addCitacao(){
+  var cad=S.cadernos.find(function(c){return c.id===curCaderno;});
+  var sec=cad&&cad.secoes.find(function(s){return s.id===curSecao;});
+  var nota=sec&&sec.notas.find(function(n){return n.id===curNota;});
+  if(!nota)return;
+  if(!nota.citacoes)nota.citacoes=[];
+  nota.citacoes.push({text:'',ref:''});save();
+  document.getElementById('nota-citacoes-area').appendChild(buildCitEl(nota.citacoes[nota.citacoes.length-1],nota.citacoes.length-1));
 }
 
-function addFotoNota() { document.getElementById('nota-photo-input').click(); }
-
-function loadNotaPhoto(e) {
-  var file = e.target.files[0];
-  if (!file) return;
-  var reader = new FileReader();
-  reader.onload = function(ev) {
-    var cad = state.cadernos.find(function(c) { return c.id === currentCadernoId; });
-    var secao = cad && cad.secoes.find(function(s) { return s.id === currentSecaoId; });
-    var nota = secao && secao.notas.find(function(n) { return n.id === currentNotaId; });
-    if (!nota) return;
-    if (!nota.fotos) nota.fotos = [];
-    var caption = prompt('Legenda da foto (opcional):') || '';
-    nota.fotos.push({ src: ev.target.result, caption: caption });
-    saveState();
-    var wrap = document.createElement('div');
-    wrap.className = 'foto-nota-wrap';
-    var img = document.createElement('img');
-    img.className = 'foto-nota-img';
-    img.src = ev.target.result;
-    var cap = document.createElement('div');
-    cap.className = 'foto-nota-caption';
-    cap.textContent = caption;
-    wrap.appendChild(img); wrap.appendChild(cap);
-    document.getElementById('nota-fotos-area').appendChild(wrap);
+function loadNotaPhoto(e){
+  var file=e.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var cad=S.cadernos.find(function(c){return c.id===curCaderno;});
+    var sec=cad&&cad.secoes.find(function(s){return s.id===curSecao;});
+    var nota=sec&&sec.notas.find(function(n){return n.id===curNota;});
+    if(!nota)return;
+    if(!nota.fotos)nota.fotos=[];
+    nota.fotos.push({src:ev.target.result,caption:''});save();
+    var w=document.createElement('div');w.className='foto-nota-wrap';
+    var img=document.createElement('img');img.className='foto-nota-img';img.src=ev.target.result;
+    var cap=document.createElement('div');cap.className='foto-nota-cap';cap.textContent='';
+    w.appendChild(img);w.appendChild(cap);document.getElementById('nota-fotos-area').appendChild(w);
   };
   reader.readAsDataURL(file);
 }
 
-function autoSaveNota() {
-  var cad = state.cadernos.find(function(c) { return c.id === currentCadernoId; });
-  var secao = cad && cad.secoes.find(function(s) { return s.id === currentSecaoId; });
-  var nota = secao && secao.notas.find(function(n) { return n.id === currentNotaId; });
-  if (!nota) return;
-  var titleEl = document.getElementById('nota-open-title');
-  nota.title = titleEl.textContent.trim() || 'Sem título';
-  nota.text = document.getElementById('nota-text').value;
-  nota.updatedAt = Date.now();
-  saveState();
+function autoSaveNota(){
+  var cad=S.cadernos.find(function(c){return c.id===curCaderno;});
+  var sec=cad&&cad.secoes.find(function(s){return s.id===curSecao;});
+  var nota=sec&&sec.notas.find(function(n){return n.id===curNota;});
+  if(!nota)return;
+  nota.title=document.getElementById('nota-open-title').textContent.trim()||'Sem título';
+  nota.text=document.getElementById('nota-text').value;
+  nota.updatedAt=Date.now();save();
 }
 
-function deleteCurrentNota() {
-  if (!confirm('Apagar esta nota?')) return;
-  var cad = state.cadernos.find(function(c) { return c.id === currentCadernoId; });
-  var secao = cad && cad.secoes.find(function(s) { return s.id === currentSecaoId; });
-  if (!secao) return;
-  secao.notas = secao.notas.filter(function(n) { return n.id !== currentNotaId; });
-  saveState();
-  showView('caderno-detail');
-  renderSecoes();
+function saveAndBack(){autoSaveNota();showNotasView('caderno-detail');renderSecoes();}
+
+function deleteCurrentNota(){
+  if(!confirm('Apagar esta nota?'))return;
+  var cad=S.cadernos.find(function(c){return c.id===curCaderno;});
+  var sec=cad&&cad.secoes.find(function(s){return s.id===curSecao;});
+  if(!sec)return;
+  sec.notas=sec.notas.filter(function(n){return n.id!==curNota;});
+  save();showNotasView('caderno-detail');renderSecoes();
 }
 
-function focusTextArea() { document.getElementById('nota-text').focus(); }
-
-function addNota() {
-  var title = document.getElementById('new-nota-title').value.trim() || 'Sem título';
-  var cad = state.cadernos.find(function(c) { return c.id === currentCadernoId; });
-  var secao = cad && cad.secoes.find(function(s) { return s.id === currentSecaoId; });
-  if (!secao) return;
-  var nota = { id: uid(), title: title, text: '', citacoes: [], fotos: [], createdAt: Date.now() };
-  secao.notas.push(nota);
-  saveState();
-  closeModal('modal-addnota');
-  document.getElementById('new-nota-title').value = '';
-  renderSecoes();
-  openNota(secao.id, nota.id);
-}
-
-function renderSecoes() {
-  var cad = state.cadernos.find(function(c) { return c.id === currentCadernoId; });
-  var list = document.getElementById('secoes-list');
-  list.innerHTML = '';
-  if (!cad) return;
-  (cad.secoes || []).forEach(function(secao) {
-    var wrap = document.createElement('div');
-    wrap.className = 'secao-wrap';
-    var headerRow = document.createElement('div');
-    headerRow.className = 'secao-header-row';
-    headerRow.innerHTML =
-      '<div class="secao-dot"></div>' +
-      '<div class="secao-name-el">' + secao.name + '</div>' +
-      '<div class="secao-count-el">' + (secao.notas || []).length + ' nota(s)</div>';
-    var addBtn = document.createElement('span');
-    addBtn.className = 'secao-add';
-    addBtn.textContent = '＋';
-    addBtn.addEventListener('click', function() {
-      currentSecaoId = secao.id;
-      openModal('modal-addnota');
-    });
-    headerRow.appendChild(addBtn);
-    wrap.appendChild(headerRow);
-
-    (secao.notas || []).forEach(function(nota) {
-      var item = document.createElement('div');
-      item.className = 'nota-item';
-      var date = new Date(nota.updatedAt || nota.createdAt);
-      var dateStr = date.toLocaleDateString('pt-BR', {day:'2-digit',month:'short'});
-      item.innerHTML =
-        '<div class="nota-color-strip" style="background:#c9a030;"></div>' +
-        '<div class="nota-content-wrap">' +
-          '<div class="nota-title-el">' + nota.title + '</div>' +
-          '<div class="nota-preview-el">' + (nota.text || 'Sem conteúdo ainda...') + '</div>' +
-          '<div class="nota-date-el">' + dateStr + '</div>' +
-        '</div>';
-      item.addEventListener('click', function() { openNota(secao.id, nota.id); });
+function renderSecoes(){
+  var cad=S.cadernos.find(function(c){return c.id===curCaderno;});
+  var list=document.getElementById('secoes-list');list.innerHTML='';
+  if(!cad){list.innerHTML='<div style="padding:24px;text-align:center;color:#b0a080;font-size:13px">Caderno não encontrado.</div>';return;}
+  if(!(cad.secoes&&cad.secoes.length)){list.innerHTML='<div style="padding:24px;text-align:center;color:#b0a080;font-size:13px">Crie uma seção usando ＋ acima.</div>';return;}
+  cad.secoes.forEach(function(sec){
+    var wrap=document.createElement('div');wrap.className='secao-wrap';
+    var hr=document.createElement('div');hr.className='secao-header-row';
+    hr.innerHTML='<div class="secao-dot"></div><div class="secao-name-el">'+sec.name+'</div><div class="secao-count-el">'+( sec.notas||[]).length+' nota(s)</div>';
+    var ab=document.createElement('button');ab.className='secao-add-btn';ab.textContent='＋';
+    ab.addEventListener('click',function(){curSecao=sec.id;openModal('modal-addnota');});
+    hr.appendChild(ab);wrap.appendChild(hr);
+    (sec.notas||[]).forEach(function(nota){
+      var item=document.createElement('div');item.className='nota-item-el';
+      var dt=new Date(nota.updatedAt||nota.createdAt);
+      var ds=dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+      item.innerHTML='<div class="nota-strip"></div><div class="nota-content-inner"><div class="nota-title-el">'+nota.title+'</div><div class="nota-preview-el">'+(nota.text||'Toque para editar...')+'</div><div class="nota-date-el">'+ds+'</div></div>';
+      item.addEventListener('click',function(){openNota(sec.id,nota.id);});
       wrap.appendChild(item);
     });
-
-    if ((secao.notas || []).length === 0) {
-      var empty = document.createElement('div');
-      empty.style.cssText = 'font-size:12px;color:#b0a080;padding:8px 0 12px;text-align:center;';
-      empty.textContent = 'Nenhuma nota ainda. Toque em ＋ para adicionar.';
-      wrap.appendChild(empty);
-    }
-
+    if(!(sec.notas&&sec.notas.length)){var em=document.createElement('div');em.style.cssText='font-size:12px;color:#b0a080;padding:6px 0 12px;text-align:center';em.textContent='Nenhuma nota. Toque em ＋ para adicionar.';wrap.appendChild(em);}
     list.appendChild(wrap);
   });
-
-  if ((cad.secoes || []).length === 0) {
-    list.innerHTML = '<div style="padding:24px;text-align:center;color:#b0a080;font-size:13px;">Crie uma seção para organizar suas notas ↑</div>';
-  }
 }
 
-function renderCadernosLivros() {
-  var list = document.getElementById('cadernos-livros-list');
-  list.innerHTML = '';
-  state.cadernos.filter(function(c) { return c.bookId; }).forEach(function(cad) {
-    list.appendChild(buildCadernoRow(cad));
-  });
-  if (state.cadernos.filter(function(c) { return c.bookId; }).length === 0) {
-    list.innerHTML = '<div style="padding:0 24px 12px;font-size:12px;color:#b0a080;">Adicione livros para ver cadernos vinculados.</div>';
-  }
+function renderCadernosLivros(){
+  var list=document.getElementById('cadernos-livros-list');list.innerHTML='';
+  var linked=S.cadernos.filter(function(c){return c.bookId;});
+  if(!linked.length){list.innerHTML='<div style="padding:0 24px 12px;font-size:12px;color:#b0a080">Adicione livros para ver cadernos vinculados.</div>';return;}
+  linked.forEach(function(c){list.appendChild(buildCadernoCard(c));});
 }
 
-function renderCadernosLivres() {
-  var list = document.getElementById('cadernos-livres-list');
-  list.innerHTML = '';
-  state.cadernos.filter(function(c) { return !c.bookId; }).forEach(function(cad) {
-    list.appendChild(buildCadernoRow(cad));
-  });
+function renderCadernosLivres(){
+  var list=document.getElementById('cadernos-livres-list');list.innerHTML='';
+  S.cadernos.filter(function(c){return !c.bookId;}).forEach(function(c){list.appendChild(buildCadernoCard(c));});
 }
 
-function buildCadernoRow(cad) {
-  var totalNotas = (cad.secoes || []).reduce(function(a, s) { return a + (s.notas || []).length; }, 0);
-  var item = document.createElement('div');
-  item.className = 'caderno-item';
-  var card = document.createElement('div');
-  card.className = 'card';
-  card.innerHTML =
-    '<div class="caderno-row">' +
-      '<div class="caderno-icon-el" style="background:#fef3d0;">' + cad.icon + '</div>' +
-      '<div class="caderno-info">' +
-        '<div class="caderno-name-el">' + cad.name + '</div>' +
-        '<div class="caderno-meta-el">' + (cad.secoes || []).length + ' seções · ' + totalNotas + ' notas</div>' +
-      '</div>' +
-      '<div class="caderno-arrow">›</div>' +
-    '</div>';
-  card.addEventListener('click', function() { openCaderno(cad.id); });
-  item.appendChild(card);
-  return item;
+function buildCadernoCard(cad){
+  var total=(cad.secoes||[]).reduce(function(a,s){return a+(s.notas||[]).length;},0);
+  var item=document.createElement('div');item.className='caderno-item';
+  var card=document.createElement('div');card.className='card';
+  card.innerHTML='<div class="caderno-inner"><div class="caderno-icon-el">'+cad.icon+'</div><div class="caderno-info-el"><div class="caderno-name-el">'+cad.name+'</div><div class="caderno-meta-el">'+( cad.secoes||[]).length+' seções · '+total+' notas</div></div><div class="cad-arrow">›</div></div>';
+  card.addEventListener('click',function(){openCaderno(cad.id);});
+  item.appendChild(card);return item;
 }
 
-function searchNotas(query) {
-  // basic filter - highlight matching cadernos
-  var q = query.toLowerCase();
-  document.querySelectorAll('.caderno-name-el').forEach(function(el) {
-    var parent = el.closest('.caderno-item') || el.closest('.caderno-add-row');
-    if (!parent) return;
-    if (!q || el.textContent.toLowerCase().includes(q)) {
-      parent.style.display = '';
-    } else {
-      parent.style.display = 'none';
-    }
+function searchCadernos(q){
+  q=q.toLowerCase();
+  document.querySelectorAll('.caderno-item').forEach(function(item){
+    var name=item.querySelector('.caderno-name-el');
+    item.style.display=!q||name.textContent.toLowerCase().includes(q)?'':'none';
   });
 }
 
-function renderNotas() {
-  renderCadernosLivros();
-  renderCadernosLivres();
-  showView('cadernos');
-}
+function renderNotas(){renderCadernosLivros();renderCadernosLivres();showNotasView('cadernos');}
 
-/* ============================================================
-   INIT
-============================================================ */
-function init() {
-  renderBiblioteca();
-  updateSessaoSelects();
-  updateFiltroSelect();
-  renderBiblia();
-  renderNotas();
-  switchTestament(state.bibleTestament || 'nt');
-}
-
-init();
+// ============================================================
+// INIT
+// ============================================================
+renderBiblioteca();
+updateBookSelects();
+updateFiltroSelect();
+switchTestament(S.bibleT||'nt');
+renderNotas();
 </script>
 </body>
 </html>
